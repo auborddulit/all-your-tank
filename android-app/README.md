@@ -4,8 +4,22 @@ Une petite appli Android pour suivre et régler les 3 cuves depuis le téléphon
 avec un widget pour l'écran d'accueil. Elle passe toute seule en mode clair
 (fond blanc) ou sombre (fond noir) selon le réglage du téléphone.
 
+**L'apparence** (Réglages, en haut) :
+
+- **Thème** : comme le téléphone, ou forcé en clair ou en sombre.
+- **Couleur principale** (tolérance sur les cadrans, onglet actif, boutons) : par défaut
+  la **couleur du téléphone**, tirée du fond d'écran (Android 12 et plus), ou une couleur
+  fixe : Ambre, Houblon, Blonde, Cuivre, Prune, Menthe. Le rouge (trop chaud) et le bleu
+  (trop froid) ne changent jamais.
+- **Fond du widget** : opaque, semi-transparent ou transparent, pour les nouveaux widgets.
+
+Quand on pose un widget, un écran s'ouvre pour choisir son fond et sa couleur, avec un
+aperçu ; on y revient par appui long sur le widget, puis le crayon. Sans fond, les textes
+sont blancs avec une légère ombre. Les coins du widget suivent l'arrondi du téléphone, et
+l'icône de l'appli prend les couleurs du téléphone quand « Icônes à thème » est activé.
+
 **Le widget** : pour chaque cuve, un cadran fin à graduations (un trait par degré, la
-tolérance en ambre, une aiguille courte), la température et le nom. Une cuve trop chaude
+tolérance dans la couleur principale, une aiguille courte), la température et le nom. Une cuve trop chaude
 s'affiche en rouge, trop froide en bleu, et en gris quand il n'y a pas eu de mesure
 depuis plus de 10 minutes. Il se met à jour tout seul environ toutes les 15 minutes (le
 minimum qu'Android autorise) ; touchez une cuve pour ouvrir l'appli dessus, ce qui
@@ -104,12 +118,16 @@ dernier appui avant d'envoyer, pour ne pas multiplier les envois.
 | `Cuve.kt` | État d'une cuve (trop chaud, trop froid…) et mise en forme des nombres |
 | `Prereglages.kt` | Liste des préréglages |
 | `Palette.kt` | Couleurs du mode clair et du mode sombre |
+| `Apparence.kt` | Thème, couleur principale, fond des widgets (Réglages) |
+| `Base.kt` | Base des écrans : applique le thème forcé |
+| `Choix.kt` | Boutons de choix et pastilles de couleur des Réglages |
+| `ReglageWidgetActivity.kt` | Écran d'ajout du widget (fond, couleur, aperçu) |
 | `TankWidgetProvider.kt` | Le widget (événements d'Android, appuis) |
 | `Rafraichissement.kt` | Lecture régulière en tâche de fond (WorkManager) |
 | `Alertes.kt` | Notifications : hors tolérance, sonde en erreur, boîtier silencieux |
 | `AdafruitIO.kt` | Lecture et envoi vers Adafruit IO, mémoire des dernières valeurs |
 | `Dessin.kt` | Dessin du widget, adapté à sa taille (3 dispositions) |
-| `res/values/colors.xml`, `res/values-night/colors.xml` | Palette « Ambre », clair et sombre |
+| `res/values/colors.xml`, `res/values-night/colors.xml` | Couleurs neutres, clair et sombre |
 
 Fabrication : `.github/workflows/appli-android.yml`. Pour fabriquer à la main avec
 Android Studio, ouvrez le dossier `android-app/`.

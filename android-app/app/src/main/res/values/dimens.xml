@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arrondi des coins du widget (Android 12 et plus : celui du système, values-v31) -->
+    <dimen name="rayon_widget">24dp</dimen>
+</resources>

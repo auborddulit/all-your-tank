@@ -1,6 +1,5 @@
 package fr.allyourtank.app
 
-import android.app.Activity
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -12,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /** Réglages : compte Adafruit IO, noms des cuves, liste des préréglages. */
-class ReglagesActivity : Activity() {
+class ReglagesActivity : Base() {
 
     private lateinit var utilisateur: EditText
     private lateinit var cle: EditText
@@ -30,6 +29,7 @@ class ReglagesActivity : Activity() {
         utilisateur = findViewById(R.id.champ_utilisateur)
         cle = findViewById(R.id.champ_cle)
         noms = listOf(findViewById(R.id.champ_nom1), findViewById(R.id.champ_nom2), findViewById(R.id.champ_nom3))
+        construireApparence()
         echelleMin = findViewById(R.id.champ_echelle_min)
         echelleMax = findViewById(R.id.champ_echelle_max)
         liste = findViewById(R.id.liste_prereglages)
@@ -74,6 +74,51 @@ class ReglagesActivity : Activity() {
             resultat.add(Prereglage(nom, c, f))
         }
         return resultat to ignorees
+    }
+
+    /** Section « Apparence » : thème, couleur principale, fond des widgets (appliqués tout de suite). */
+    private fun construireApparence() {
+        val zone = findViewById<LinearLayout>(R.id.zone_apparence)
+        zone.removeAllViews()
+        val p = Palette.actuelle(this)
+        val nuit = Palette.estNuit(this)
+        zone.addView(Choix.titre(this, "APPARENCE", p))
+
+        zone.addView(Choix.libelle(this, "Thème", p))
+        val themes = Apparence.Theme.values()
+        zone.addView(Choix.segments(this, listOf("Comme le téléphone", "Clair", "Sombre"),
+            themes.indexOf(Apparence.theme(this)), p) { i ->
+            Apparence.ecrireTheme(this, themes[i])
+            Dessin.mettreAJourTous(this)
+            recreate()
+        })
+
+        zone.addView(Choix.libelle(this, "Couleur principale", p))
+        val couleurs = buildList {
+            if (Apparence.couleurTelephoneDispo) {
+                add(Triple(Apparence.TELEPHONE, "Couleur du téléphone", Apparence.teinte(this@ReglagesActivity, Apparence.TELEPHONE, nuit)))
+            }
+            Apparence.COULEURS.forEach { add(Triple(it.id, it.nom, if (nuit) it.sombre else it.clair)) }
+        }
+        val choisie = Apparence.couleur(this).let { c -> if (couleurs.any { it.first == c }) c else Apparence.COULEURS[0].id }
+        zone.addView(Choix.pastilles(this, couleurs, choisie, p) { id ->
+            Apparence.ecrireCouleur(this, id)
+            Dessin.mettreAJourTous(this)
+            construireApparence()   // redessiner cette section avec la nouvelle couleur
+        })
+        zone.addView(Choix.libelle(this,
+            "« Couleur du téléphone » suit votre fond d'écran. Le rouge et le bleu des alertes ne changent jamais.",
+            p, 12f, p.attenue))
+
+        zone.addView(Choix.libelle(this, "Fond du widget", p))
+        val fonds = Apparence.Fond.values()
+        zone.addView(Choix.segments(this, listOf("Opaque", "Semi-transparent", "Transparent"),
+            fonds.indexOf(Apparence.fondParDefaut(this)), p) { i ->
+            Apparence.ecrireFondParDefaut(this, fonds[i])
+        })
+        zone.addView(Choix.libelle(this,
+            "Pour les nouveaux widgets. Chaque widget peut avoir le sien : appui long sur le widget, puis le crayon.",
+            p, 12f, p.attenue))
     }
 
     /**

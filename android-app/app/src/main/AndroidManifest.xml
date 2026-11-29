@@ -4,7 +4,7 @@
     <!-- Lire les températures sur Adafruit IO -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Alertes : cuve hors fourchette, sonde en erreur, boîtier silencieux -->
+    <!-- Alertes : cuve hors tolérance, sonde en erreur, boîtier silencieux -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -29,6 +29,17 @@
             android:name=".ReglagesActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Écran d'ajout du widget : fond et couleur (aussi : appui long, crayon) -->
+        <activity
+            android:name=".ReglageWidgetActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <!-- Le widget de l'écran d'accueil -->
         <receiver

@@ -26,6 +26,11 @@ class TankWidgetProvider : AppWidgetProvider() {
         Dessin.mettreAJourTous(ctx)
     }
 
+    override fun onDeleted(ctx: Context, ids: IntArray) {
+        // Widgets retirés : oublier leur fond et leur couleur
+        ids.forEach { Apparence.oublierWidget(ctx, it) }
+    }
+
     override fun onDisabled(ctx: Context) {
         // Dernier widget retiré : plus besoin de lire Adafruit IO
         RafraichirWorker.arreter(ctx)

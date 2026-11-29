@@ -13,7 +13,8 @@ import kotlin.math.sin
  * Les cadrans.
  *  Les deux cadrans font un arc de 240° (ARC), ouvert vers le bas.
  *  - Appli : cadran gradué (un trait par degré, plus long tous les
- *    5 °C, les nombres tous les 10 °C), la fourchette en ambre, une aiguille fine.
+ *    5 °C, les nombres tous les 10 °C), la tolérance dans la couleur principale
+ *    (Réglages, Apparence), une aiguille fine.
  *    L'échelle va de echelleMin à echelleMax (Réglages).
  *  - Widget : cadran à graduations fin, même échelle (plus bas dans ce fichier).
  */
@@ -103,15 +104,21 @@ object Jauge {
 
     /**
      * Cadran à graduations (widget) : un trait par degré, plus long tous les 5 °C,
-     * les traits de la fourchette en ambre, une aiguille courte et fine.
+     * les traits de la tolérance dans la couleur principale, une aiguille courte et fine.
+     * ombre : une légère ombre sous les traits (widget sans fond, sur le fond d'écran).
      */
-    fun dessinerGraduations(canvas: Canvas, largeur: Float, e: EtatCuve, p: Palette, mini: Double, maxi: Double) {
+    fun dessinerGraduations(
+        canvas: Canvas, largeur: Float, e: EtatCuve, p: Palette, mini: Double, maxi: Double, ombre: Boolean = false,
+    ) {
         val s = largeur / 100f
         val cx = 50f * s
         val cy = 52f * s
         val r = 40f * s
         fun angle(v: Double): Double = angleDe(v, mini, maxi)
-        val trait = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.BUTT }
+        fun ombrer(paint: Paint) {
+            if (ombre) paint.setShadowLayer(1.6f * s, 0f, 0.6f * s, 0x99000000.toInt())
+        }
+        val trait = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.BUTT; ombrer(this) }
 
         for (v in Math.ceil(mini).toInt()..Math.floor(maxi).toInt()) {
             val degre = v.toDouble()
@@ -141,6 +148,7 @@ object Jauge {
                 color = couleur
                 strokeWidth = 1.4f * s
                 strokeCap = Paint.Cap.ROUND
+                ombrer(this)
             }
             canvas.drawLine(cx, cy, cx + 26f * s * cos(a).toFloat(), cy - 26f * s * sin(a).toFloat(), aiguille)
             aiguille.style = Paint.Style.FILL
@@ -149,17 +157,17 @@ object Jauge {
     }
 
     /** Image du cadran à graduations, pour le widget. */
-    fun image(largeurPx: Int, e: EtatCuve, p: Palette, mini: Double, maxi: Double): Bitmap {
+    fun image(largeurPx: Int, e: EtatCuve, p: Palette, mini: Double, maxi: Double, ombre: Boolean = false): Bitmap {
         val l = largeurPx.coerceAtLeast(16)
         val b = Bitmap.createBitmap(l, hauteurGraduations(l.toFloat()).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        dessinerGraduations(Canvas(b), l.toFloat(), e, p, mini, maxi)
+        dessinerGraduations(Canvas(b), l.toFloat(), e, p, mini, maxi, ombre)
         return b
     }
 
     /** Même image, compressée en PNG : quelques ko, pour ne pas alourdir le widget. */
-    fun png(largeurPx: Int, e: EtatCuve, p: Palette, mini: Double, maxi: Double): ByteArray {
+    fun png(largeurPx: Int, e: EtatCuve, p: Palette, mini: Double, maxi: Double, ombre: Boolean = false): ByteArray {
         val flux = java.io.ByteArrayOutputStream()
-        image(largeurPx, e, p, mini, maxi).compress(Bitmap.CompressFormat.PNG, 100, flux)
+        image(largeurPx, e, p, mini, maxi, ombre).compress(Bitmap.CompressFormat.PNG, 100, flux)
         return flux.toByteArray()
     }
 
@@ -167,7 +175,11 @@ object Jauge {
 
 /** Le grand cadran de l'écran d'une cuve. */
 class JaugeView(ctx: Context, attrs: AttributeSet?) : View(ctx, attrs) {
-    private val palette = Palette.actuelle(ctx)
+    var palette = Palette.actuelle(ctx)
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     var etat: EtatCuve? = null
         set(value) {

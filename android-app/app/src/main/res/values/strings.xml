@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">All your tank</string>
     <string name="widget_name">Cuves de la brasserie</string>
+    <string name="widget_description">Température des 3 cuves, avec leur cadran. Touchez une cuve pour ouvrir l\'appli.</string>
 </resources>

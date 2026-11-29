@@ -1,7 +1,6 @@
 package fr.allyourtank.app
 
 import android.Manifest
-import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.content.Intent
@@ -19,7 +18,7 @@ import java.util.Date
 import java.util.Locale
 
 /** Écran d'une cuve : onglets, cadran, réglage de la consigne et préréglages. */
-class MainActivity : Activity() {
+class MainActivity : Base() {
 
     companion object {
         const val EXTRA_CUVE = "cuve"
@@ -87,6 +86,11 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         reglages = Reglages.lire(this)
+        // La couleur principale a pu changer dans les Réglages
+        palette = Palette.actuelle(this)
+        jauge.palette = palette
+        findViewById<Button>(R.id.bouton_actualiser).backgroundTintList =
+            android.content.res.ColorStateList.valueOf(palette.bande)
         feeds = Cache.feeds(this)
         chargerConsignes()
         afficher()
@@ -235,6 +239,7 @@ class MainActivity : Activity() {
             b.text = reglages.noms[i]
             val actif = i == cuve
             b.setBackgroundResource(if (actif) R.drawable.onglet_actif else R.drawable.onglet_inactif)
+            b.backgroundTintList = if (actif) android.content.res.ColorStateList.valueOf(palette.bande) else null
             b.setTextColor(if (actif) palette.surEncre else palette.encre)
         }
 
@@ -291,7 +296,11 @@ class MainActivity : Activity() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundResource(if (active) R.drawable.tuile_active else R.drawable.tuile)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(palette.carte)
+                cornerRadius = dp(16).toFloat()
+                if (active) setStroke(dp(3), palette.bande) else setStroke(dp(2), palette.encre)
+            }
             setPadding(dp(14), 0, dp(14), 0)
             isClickable = true
             isFocusable = true
