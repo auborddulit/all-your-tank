@@ -2,15 +2,8 @@
 <!-- Mode sombre : fond noir pur, texte blanc pur, gris neutres -->
 <resources>
     <color name="fond">#000000</color>
-    <color name="carte">#161616</color>
     <color name="encre">#FFFFFF</color>
     <color name="attenue">#9E9E9E</color>
-    <color name="piste">#2A2A2A</color>
-    <color name="graduation">#4A4A4A</color>
     <color name="bande">#E8A33B</color>
-    <color name="alerte">#FF6F61</color>
-    <color name="froid">#8CC4FF</color>
-    <color name="puce">#232323</color>
-    <color name="sur_encre">#000000</color>
     <color name="fond_semi">#8C000000</color>
 </resources>

@@ -43,7 +43,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 : retire le code inutilisé des bibliothèques (Compose, Glance…) et
+            // raccourcit les noms. L'appli est bien plus petite. Les règles des
+            // bibliothèques sont fournies avec elles ; les nôtres sont dans
+            // proguard-rules.pro.
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName(if (clePresente) "brasserie" else "debug")
         }
     }

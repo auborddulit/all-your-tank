@@ -64,6 +64,13 @@ jobs:
           name: all-your-tank
           path: android-app/all-your-tank.apk
 
+      # Table des noms raccourcis par R8 : pour relire une trace de plantage
+      - name: Garder la table des noms (mapping.txt)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapping
+          path: android-app/app/build/outputs/mapping/release/mapping.txt
+
       # Seulement pour main : une fabrication lancée à la main sur une autre
       # branche (essai) donne l'appli ci-dessus, sans Release publique.
       - name: Publier dans une Release
