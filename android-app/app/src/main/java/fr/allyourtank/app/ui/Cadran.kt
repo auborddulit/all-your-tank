@@ -22,6 +22,18 @@ import fr.allyourtank.app.EtatCuve
  * fondDerriere : la couleur sous le cadran (fond de la carte), pour le liseré
  * de l'aiguille. description : ce que lit le lecteur d'écran.
  */
+/** Les couleurs du thème, sous la forme attendue par DessinCadran (aussi pour le widget). */
+fun couleursCadran(c: Couleurs, fondDerriere: Color) = DessinCadran.Couleurs(
+    fond = fondDerriere.toArgb(),
+    piste = c.piste.toArgb(),
+    graduation = c.graduation.toArgb(),
+    attenue = c.attenue.toArgb(),
+    encre = c.encre.toArgb(),
+    accent = c.accent.toArgb(),
+    alerte = c.alerte.toArgb(),
+    froid = c.froid.toArgb(),
+)
+
 @Composable
 fun Cadran(
     etat: EtatCuve,
@@ -33,17 +45,7 @@ fun Cadran(
     description: String,
     modifier: Modifier = Modifier,
 ) {
-    val c = couleurs()
-    val couleursCadran = DessinCadran.Couleurs(
-        fond = fondDerriere.toArgb(),
-        piste = c.piste.toArgb(),
-        graduation = c.graduation.toArgb(),
-        attenue = c.attenue.toArgb(),
-        encre = c.encre.toArgb(),
-        accent = c.accent.toArgb(),
-        alerte = c.alerte.toArgb(),
-        froid = c.froid.toArgb(),
-    )
+    val couleursCadran = couleursCadran(couleurs(), fondDerriere)
     Canvas(
         modifier
             .size(largeur, largeur * DessinCadran.RATIO)

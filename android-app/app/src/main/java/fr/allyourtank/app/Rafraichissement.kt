@@ -10,6 +10,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import fr.allyourtank.app.widget.WidgetCuves
+import kotlinx.coroutines.runBlocking
 import java.util.concurrent.TimeUnit
 
 /**
@@ -29,7 +31,8 @@ class RafraichirWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, par
         } catch (e: ErreurLecture) {
             // déjà noté dans le cache par le Dépôt
         }
-        Dessin.mettreAJourTous(ctx)
+        // Redessine les widgets (Glance) et attend la fin avant de rendre la main
+        runBlocking { WidgetCuves.actualiser(ctx) }
         return Result.success()
     }
 

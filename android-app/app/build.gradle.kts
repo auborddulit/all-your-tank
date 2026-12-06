@@ -94,8 +94,15 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")   // aperçus (@Preview) dans Android Studio
     implementation("androidx.activity:activity-compose:1.9.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.3")   // lifecycleScope (écran du widget)
     // Tâches en arrière-plan (lecture réseau hors du fil principal)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // Le widget, écrit avec Jetpack Glance (Compose pour les widgets).
+    // 1.1.0 est la dernière version qui se contente de compileSdk 34.
+    implementation("androidx.glance:glance-appwidget:1.1.0")
+    // Mémoire de chaque widget (Glance l'utilise déjà ; nommée ici car le code s'en sert)
+    implementation("androidx.datastore:datastore-preferences-core:1.0.0")
 
     // Tests sur l'ordinateur (src/test) : rien de tout ça n'entre dans l'appli.
     testImplementation("junit:junit:4.13.2")

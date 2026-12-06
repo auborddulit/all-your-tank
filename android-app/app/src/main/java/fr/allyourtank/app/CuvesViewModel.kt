@@ -155,6 +155,8 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
                 } catch (e: ErreurLecture) {
                     // le message est dans le cache, afficherCache() le montre
                 }
+                // Le widget montre les mêmes chiffres que l'appli
+                depot.mettreAJourWidgets()
             }
             afficherCache()
             for (n in 1..NB_CUVES) {

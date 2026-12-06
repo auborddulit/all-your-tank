@@ -149,6 +149,29 @@ object TextesCuves {
         return "$quand · $quoi"
     }
 
+    // ---------------------------------------------------------------- widget
+
+    /** La température sous un cadran du widget : « 22,4° », ou « -- » sans mesure. */
+    fun widgetTemp(e: EtatCuve): String = e.temp?.let { Format.temp(it) + "°" } ?: "--"
+
+    /** Le ton de la température du widget : grisée si ancienne, rouge ou bleue hors tolérance. */
+    fun widgetTon(e: EtatCuve): Ton = when {
+        e.temp == null || e.ancienne -> Ton.ATTENUE
+        e.chaud -> Ton.ALERTE
+        e.froid -> Ton.FROID
+        else -> Ton.NORMAL
+    }
+
+    /** La ligne sous le cadran du widget moyen : « 19 ±1 », « ▲ CHAUD +1,4 », « il y a 25 min »… */
+    fun widgetLigne(e: EtatCuve): Ligne = when {
+        e.temp == null -> Ligne("pas de mesure", Ton.ATTENUE)
+        e.ancienne -> Ligne("il y a ${Format.duree(e.minutes!!)}", Ton.ATTENUE)
+        e.cible == null || e.fourchette == null -> Ligne("cible non réglée", Ton.ATTENUE)
+        e.chaud -> Ligne("▲ CHAUD ${Format.ecart(e.temp - e.cible)}", Ton.ALERTE)
+        e.froid -> Ligne("▼ FROID ${Format.ecart(e.temp - e.cible)}", Ton.FROID)
+        else -> Ligne("${Format.court(e.cible)} ±${Format.court(e.fourchette)}", Ton.NORMAL)
+    }
+
     /** « de l'IPA », « de Blonde » : élision devant une voyelle ou un h. */
     fun deNom(nom: String): String {
         val premiere = nom.trim().firstOrNull()?.lowercaseChar() ?: return "de $nom"

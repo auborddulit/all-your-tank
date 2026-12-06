@@ -1,6 +1,7 @@
 package fr.allyourtank.app
 
 import android.content.Context
+import fr.allyourtank.app.widget.WidgetCuves
 import java.time.Instant
 
 /**
@@ -82,7 +83,7 @@ class Depot(context: Context) {
     }
 
     /** Redessine tous les widgets posés (après un changement de réglage ou de données). */
-    fun mettreAJourWidgets() = Dessin.mettreAJourTous(ctx)
+    fun mettreAJourWidgets() = WidgetCuves.mettreAJourTous(ctx)
 
     /** Programme la relecture régulière en arrière-plan (sans la dupliquer). */
     fun programmerRafraichissement() = RafraichirWorker.programmer(ctx)

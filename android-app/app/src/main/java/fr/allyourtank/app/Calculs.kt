@@ -146,3 +146,63 @@ object ReglageConsigne {
         return if (i < 0) liste + nouveau else liste.toMutableList().also { it[i] = nouveau }
     }
 }
+
+/**
+ * Les 3 dispositions du widget et la taille de ses cadrans (en dp).
+ *
+ * Glance prépare le widget pour quelques tailles types (TYPES) et montre la
+ * plus grande qui tient dans la place réelle : un widget de 300 × 120 dp
+ * prend la disposition de 280 × 100. Tout est donc calculé pour la taille
+ * type, qui est toujours plus petite que la place réelle : rien ne déborde.
+ */
+object TaillesWidget {
+    enum class Mode { PETIT, COMPACT, MOYEN }
+
+    /** Une taille type (dp). */
+    data class Type(val largeur: Float, val hauteur: Float)
+
+    /** Marges intérieures du widget (dp). */
+    const val MARGE_H = 10f
+    const val MARGE_V = 8f
+
+    /** En dessous, le cadran est trop petit pour se lire : on ne le montre pas. */
+    const val CADRAN_MINI = 20f
+
+    /** Les tailles types : 4 × 1 (compact), 2 × 2 (petit), 4 × 2 et plus (moyen). */
+    val TYPES = listOf(
+        Type(110f, 50f), Type(180f, 50f), Type(280f, 50f), Type(340f, 50f),
+        Type(110f, 100f), Type(160f, 100f), Type(180f, 150f),
+        Type(200f, 100f), Type(280f, 140f), Type(320f, 170f),
+    )
+
+    /** La disposition selon la place : bas → compact, étroit → petit, sinon moyen. */
+    fun mode(largeur: Float, hauteur: Float): Mode = when {
+        hauteur < 90f -> Mode.COMPACT
+        largeur < 200f -> Mode.PETIT
+        else -> Mode.MOYEN
+    }
+
+    /**
+     * La largeur d'un cadran : celle de la maquette (46, 44 ou 92 dp), réduite
+     * si la place manque (3 colonnes, et les textes au-dessus, dessous ou à
+     * côté). null : trop petit, pas de cadran.
+     */
+    fun cadran(mode: Mode, largeur: Float, hauteur: Float): Float? {
+        val colonne = (largeur - 2 * MARGE_H) / 3f
+        val haut = hauteur - 2 * MARGE_V
+        val l = when (mode) {
+            // dessous : température (14 sp) et nom (11 sp)
+            Mode.PETIT -> minOf(46f, colonne - 4f, (haut - 34f) / DessinCadranRatio.RATIO)
+            // à côté : nom (12 sp) et température (17 sp), il leur faut ~48 dp
+            Mode.COMPACT -> minOf(44f, colonne - 48f, haut / DessinCadranRatio.RATIO)
+            // au-dessus le nom (13 sp), dessous la consigne (13 sp)
+            Mode.MOYEN -> minOf(92f, colonne - 6f, (haut - 40f) / DessinCadranRatio.RATIO)
+        }
+        return if (l < CADRAN_MINI) null else l
+    }
+}
+
+/** Le rapport hauteur / largeur du cadran (même valeur que DessinCadran.RATIO, sans Android). */
+object DessinCadranRatio {
+    const val RATIO = 0.84f
+}

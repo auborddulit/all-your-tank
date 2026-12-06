@@ -285,10 +285,10 @@ private fun LignePrereglageEditeur(ligne: LignePrereglage, onChange: (LignePrere
     }
 }
 
-/** Un choix parmi quelques options, en puces (le texte reste entier, même long). */
+/** Un choix parmi quelques options, en puces (le texte reste entier, même long). Aussi utilisé par l'écran du widget. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Choix(options: List<Pair<T, String>>, choisi: T, onChoix: (T) -> Unit) {
+internal fun <T> Choix(options: List<Pair<T, String>>, choisi: T, onChoix: (T) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (valeur, texte) ->
             FilterChip(
