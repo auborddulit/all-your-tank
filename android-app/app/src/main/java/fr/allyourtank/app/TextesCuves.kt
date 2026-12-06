@@ -149,6 +149,12 @@ object TextesCuves {
         return "$quand · $quoi"
     }
 
+    /** « de l'IPA », « de Blonde » : élision devant une voyelle ou un h. */
+    fun deNom(nom: String): String {
+        val premiere = nom.trim().firstOrNull()?.lowercaseChar() ?: return "de $nom"
+        return if (premiere in "aàâeéèêiîoôuyh") "de l'$nom" else "de $nom"
+    }
+
     // ---------------------------------------------------------------- axe des temps
 
     /**

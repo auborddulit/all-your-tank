@@ -25,6 +25,10 @@ class Depot(context: Context) {
 
     fun prereglages(): List<Prereglage> = Prereglages.lire(ctx)
 
+    /** Enregistre un préréglage (remplace celui qui porte le même nom). */
+    fun enregistrerPrereglage(p: Prereglage) =
+        Prereglages.ecrire(ctx, ReglageConsigne.avecPrereglage(prereglages(), p))
+
     /** Dernières valeurs gardées sur le téléphone (vide au premier lancement). */
     fun feeds(): Map<String, Valeur> = Cache.feeds(ctx)
 

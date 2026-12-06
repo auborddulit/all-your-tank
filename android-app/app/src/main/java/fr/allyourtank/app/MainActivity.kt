@@ -13,9 +13,24 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import fr.allyourtank.app.ui.AccueilEcran
+import fr.allyourtank.app.ui.ConsigneFeuille
 import fr.allyourtank.app.ui.DetailEcran
 import fr.allyourtank.app.ui.ThemeAppli
 
@@ -27,9 +42,7 @@ import fr.allyourtank.app.ui.ThemeAppli
  *
  * Le widget et les notifications l'ouvrent avec EXTRA_CUVE (0, 1 ou 2) pour
  * aller directement au détail d'une cuve.
- *
- * Pendant la refonte, « Modifier » ouvre encore l'ancien écran
- * (AncienEcranActivity), en attendant la feuille de consigne (étape 5).
+ * « Modifier » ouvre la feuille de consigne par-dessus le détail.
  */
 class MainActivity : ComponentActivity() {
 
@@ -67,26 +80,65 @@ class MainActivity : ComponentActivity() {
                 val ecran by modele.ecran.collectAsState()
                 val accueil by modele.accueil.collectAsState()
                 val detail by modele.detail.collectAsState()
+                val envoi by modele.envoi.collectAsState()
+                var feuilleOuverte by rememberSaveable { mutableStateOf(false) }
+                val messages = remember { SnackbarHostState() }
 
-                val actuel = ecran
-                val carte = (actuel as? Ecran.Detail)?.let { d -> accueil.cartes.firstOrNull { it.n == d.n } }
-                if (carte != null) {
-                    // Bouton retour du téléphone : revenir à l'accueil
-                    BackHandler { modele.retour() }
-                    DetailEcran(
-                        carte = carte,
-                        accueil = accueil,
-                        detail = detail,
-                        onRetour = { modele.retour() },
-                        onPeriode = { p -> modele.choisirPeriode(carte.n, p) },
-                        onModifier = { ouvrirAncienEcran(carte.n - 1) },
-                    )
-                } else {
-                    AccueilEcran(
-                        etat = accueil,
-                        onActualiser = { modele.actualiser(forcer = true) },
-                        onOuvrirCuve = { n -> modele.ouvrirDetail(n) },
-                        onReglages = { startActivity(Intent(this, ReglagesActivity::class.java)) },
+                // Après un envoi réussi : « Consigne envoyée » en bas de l'écran
+                LaunchedEffect(envoi) {
+                    if (envoi == Envoi.Reussi) {
+                        messages.showSnackbar("Consigne envoyée")
+                        modele.oublierEnvoi()
+                    }
+                }
+
+                // Retour à l'accueil : la feuille ne doit pas se rouvrir au prochain détail
+                LaunchedEffect(ecran) {
+                    if (ecran == Ecran.Accueil) feuilleOuverte = false
+                }
+
+                Box(Modifier.fillMaxSize()) {
+                    val actuel = ecran
+                    val carte = (actuel as? Ecran.Detail)?.let { d -> accueil.cartes.firstOrNull { it.n == d.n } }
+                    if (carte != null) {
+                        // Bouton retour du téléphone : revenir à l'accueil
+                        BackHandler { modele.retour() }
+                        DetailEcran(
+                            carte = carte,
+                            accueil = accueil,
+                            detail = detail,
+                            onRetour = { modele.retour() },
+                            onPeriode = { p -> modele.choisirPeriode(carte.n, p) },
+                            onModifier = {
+                                modele.oublierEnvoi()
+                                feuilleOuverte = true
+                            },
+                        )
+                        if (feuilleOuverte) {
+                            ConsigneFeuille(
+                                carte = carte,
+                                accueil = accueil,
+                                envoi = envoi,
+                                onEnvoyer = { cible, tolerance -> modele.envoyerConsigne(carte.n, cible, tolerance) },
+                                onEnregistrerPrereglage = { nom, cible, tolerance ->
+                                    modele.enregistrerPrereglage(nom, cible, tolerance)
+                                },
+                                onFermer = { feuilleOuverte = false },
+                            )
+                        }
+                    } else {
+                        AccueilEcran(
+                            etat = accueil,
+                            onActualiser = { modele.actualiser(forcer = true) },
+                            onOuvrirCuve = { n -> modele.ouvrirDetail(n) },
+                            onReglages = { startActivity(Intent(this@MainActivity, ReglagesActivity::class.java)) },
+                        )
+                    }
+                    SnackbarHost(
+                        messages,
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .windowInsetsPadding(WindowInsets.safeDrawing),
                     )
                 }
             }
@@ -119,14 +171,6 @@ class MainActivity : ComponentActivity() {
             modele.ouvrirDetail(intent.getIntExtra(EXTRA_CUVE, 0).coerceIn(0, NB_CUVES - 1) + 1)
             intent.removeExtra(EXTRA_CUVE)
         }
-    }
-
-    /** Provisoire (jusqu'à l'étape 5) : l'ancien écran, pour changer la consigne de la cuve i (0, 1 ou 2). */
-    private fun ouvrirAncienEcran(i: Int) {
-        startActivity(
-            Intent(this, AncienEcranActivity::class.java)
-                .putExtra(EXTRA_CUVE, i.coerceIn(0, NB_CUVES - 1)),
-        )
     }
 
     /** Android 13 et plus : demander une fois l'autorisation d'afficher les alertes. */

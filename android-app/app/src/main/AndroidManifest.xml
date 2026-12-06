@@ -24,11 +24,6 @@
             </intent-filter>
         </activity>
 
-        <!-- PROVISOIRE (refonte) : l'ancien écran d'une cuve, ouvert depuis l'accueil -->
-        <activity
-            android:name=".AncienEcranActivity"
-            android:exported="false" />
-
         <!-- Réglages : compte, noms des cuves, préréglages -->
         <activity
             android:name=".ReglagesActivity"

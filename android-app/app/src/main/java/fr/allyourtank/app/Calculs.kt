@@ -115,3 +115,34 @@ fun ordreCartes(etats: List<EtatCuve>): List<Int> {
     val indices = etats.indices.toList()
     return indices.filter { etats[it].enAlerte } + indices.filter { !etats[it].enAlerte }
 }
+
+/** Le réglage de la consigne (feuille « Consigne ») : pas de 0,5 °C, tolérances proposées. */
+object ReglageConsigne {
+    /** Le pas de la cible : 0,5 °C (règle graduée et boutons − / +). */
+    const val PAS = 0.5
+
+    /** Les tolérances proposées en boutons. */
+    val TOLERANCES = listOf(0.5, 1.0, 2.0, 3.0)
+
+    /** Arrondit au 0,5 °C le plus proche, sans sortir de l'échelle des cadrans. */
+    fun aimanter(v: Double, mini: Double, maxi: Double): Double {
+        val bas = ceil(mini / PAS) * PAS
+        val haut = floor(maxi / PAS) * PAS
+        return (Math.round(v / PAS) * PAS).coerceIn(bas, maxOf(bas, haut))
+    }
+
+    /** Les tolérances proposées, plus l'actuelle si elle n'y est pas (ex. ±20 pour « Vide »). */
+    fun tolerances(actuelle: Double?): List<Double> =
+        if (actuelle == null || TOLERANCES.any { abs(it - actuelle) < 0.01 }) TOLERANCES
+        else (TOLERANCES + actuelle).sorted()
+
+    /** La cible proposée à l'ouverture : l'actuelle, sinon la température mesurée, sinon 19 °C. */
+    fun cibleDeDepart(e: EtatCuve, mini: Double, maxi: Double): Double =
+        aimanter(e.cible ?: e.temp ?: 19.0, mini, maxi)
+
+    /** Ajoute un préréglage à la liste, ou remplace celui qui porte le même nom. */
+    fun avecPrereglage(liste: List<Prereglage>, nouveau: Prereglage): List<Prereglage> {
+        val i = liste.indexOfFirst { it.nom.equals(nouveau.nom, ignoreCase = true) }
+        return if (i < 0) liste + nouveau else liste.toMutableList().also { it[i] = nouveau }
+    }
+}

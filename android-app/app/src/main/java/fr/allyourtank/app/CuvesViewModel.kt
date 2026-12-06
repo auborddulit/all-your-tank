@@ -215,6 +215,13 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** « + Enregistrer » dans la feuille : nouveau préréglage avec les valeurs choisies. */
+    fun enregistrerPrereglage(nom: String, cible: Double, tolerance: Double) {
+        if (nom.isBlank()) return
+        depot.enregistrerPrereglage(Prereglage(nom.trim(), cible, tolerance))
+        afficherCache()
+    }
+
     /** L'écran a montré le résultat de l'envoi : on revient au repos. */
     fun oublierEnvoi() {
         _envoi.value = Envoi.Repos
