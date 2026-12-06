@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -157,19 +158,27 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             afficherCache()
-            if (depot.reglages().complets) {
-                try {
-                    withContext(Dispatchers.IO) { depot.lire() }
-                } catch (e: ErreurLecture) {
-                    // le message est dans le cache, afficherCache() le montre
+            // Les dernières valeurs et les 3 courbes sont lues en même temps ;
+            // chacune s'affiche dès qu'elle arrive.
+            coroutineScope {
+                launch {
+                    if (depot.reglages().complets) {
+                        try {
+                            withContext(Dispatchers.IO) { depot.lire() }
+                        } catch (e: ErreurLecture) {
+                            // le message est dans le cache, afficherCache() le montre
+                        }
+                        // Le widget montre les mêmes chiffres que l'appli
+                        depot.mettreAJourWidgets()
+                    }
+                    afficherCache()
                 }
-                // Le widget montre les mêmes chiffres que l'appli
-                depot.mettreAJourWidgets()
-            }
-            afficherCache()
-            for (n in 1..NB_CUVES) {
-                courbes[n] = lireCourbe(n, Periode.H24, forcer)
-                afficherCache()
+                for (n in 1..NB_CUVES) {
+                    launch {
+                        courbes[n] = lireCourbe(n, Periode.H24, forcer)
+                        afficherCache()
+                    }
+                }
             }
             _accueil.update { it.copy(actualisation = false) }
         }
