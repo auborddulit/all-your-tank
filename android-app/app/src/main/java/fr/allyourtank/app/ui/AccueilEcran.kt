@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
@@ -142,7 +143,8 @@ fun AccueilEcran(
         }
 
         // Les cartes
-        Box(Modifier.fillMaxSize().nestedScroll(tirer.nestedScrollConnection)) {
+        // clipToBounds : le rond « tirer pour actualiser » reste caché sous la ligne d'état
+        Box(Modifier.fillMaxSize().clipToBounds().nestedScroll(tirer.nestedScrollConnection)) {
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp),
@@ -208,14 +210,17 @@ private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, onClick: () -> 
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Cuve ${carte.n}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.attenue,
-                        maxLines = 1,
-                        modifier = Modifier.padding(bottom = 2.dp),
-                    )
+                    // « Cuve 2 » à côté du nom, sauf si le nom est déjà « Cuve 2 »
+                    if (carte.nom != "Cuve ${carte.n}") {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "Cuve ${carte.n}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.attenue,
+                            maxLines = 1,
+                            modifier = Modifier.padding(bottom = 2.dp),
+                        )
+                    }
                 }
                 Box(Modifier.height(22.dp), contentAlignment = Alignment.CenterStart) {
                     Text(

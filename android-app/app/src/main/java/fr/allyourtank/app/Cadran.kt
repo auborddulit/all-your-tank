@@ -26,6 +26,9 @@ object DessinCadran {
     private const val CY = 52f
     private const val R = 40f
 
+    /** Épaisseur de l'aiguille (unités) : fine, pour ne pas masquer l'arc de tolérance. */
+    private const val EPAISSEUR_AIGUILLE = 2.2f
+
     /** Les tailles de cadran : épaisseur de l'arc, graduations, valeur au centre. */
     enum class Taille(val epaisseur: Float, val gradueAuDegre: Boolean, val avecValeur: Boolean) {
         GRAND(5f, true, true),    // détail (250 dp)
@@ -133,10 +136,10 @@ object DessinCadran {
         val couleur = couleurAiguille(e, c)
         if (couleur != null && e.temp != null) {
             val a = Math.toRadians(GeometrieCadran.angle(e.temp, mini, maxi))
-            trait.strokeWidth = 3.5f + 3f
+            trait.strokeWidth = EPAISSEUR_AIGUILLE + 2f
             trait.color = c.fond
             ligne(canvas, trait, a, R - 8f, R + 7f)
-            trait.strokeWidth = 3.5f
+            trait.strokeWidth = EPAISSEUR_AIGUILLE
             trait.color = couleur
             ligne(canvas, trait, a, R - 8f, R + 7f)
         }
@@ -147,10 +150,10 @@ object DessinCadran {
             texte.typeface = moyen
             texte.textSize = 24f
             val valeur = e.temp?.let { Format.temp(it) } ?: "—"
-            canvas.drawText(valeur, CX, CY + 7f, texte)
+            canvas.drawText(valeur, CX, CY + 5f, texte)
             texte.typeface = Typeface.DEFAULT
             texte.textSize = 8f
-            canvas.drawText("°C", CX, CY + 18f, texte)
+            canvas.drawText("°C", CX, CY + 19f, texte)
         }
 
         canvas.restore()
