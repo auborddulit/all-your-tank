@@ -7,8 +7,9 @@ import android.os.Build
 /**
  * Apparence choisie dans les Réglages :
  *  - le thème : comme le téléphone, ou forcé en clair ou en sombre ;
- *  - la couleur principale (tolérance, onglet actif, boutons) : celle du
- *    téléphone (tirée du fond d'écran, Android 12 et plus) ou une couleur fixe ;
+ *  - la couleur d'accent (tolérance, boutons) : « Neutre » (noir ou blanc,
+ *    par défaut), une couleur fixe, ou celle du téléphone (tirée du fond
+ *    d'écran, Android 12 et plus) ;
  *  - le fond des widgets : opaque, semi-transparent ou transparent.
  *
  * Le rouge et le bleu des alertes ne changent jamais.
@@ -49,7 +50,8 @@ object Apparence {
 
     fun ecrireTheme(ctx: Context, t: Theme) = prefs(ctx).edit().putString("theme", t.name).apply()
 
-    fun couleur(ctx: Context): String = prefs(ctx).getString("couleur", null) ?: TELEPHONE
+    /** La couleur d'accent ; « Neutre » si l'utilisateur n'en a jamais choisi. */
+    fun couleur(ctx: Context): String = prefs(ctx).getString("couleur", null) ?: NEUTRE
 
     fun ecrireCouleur(ctx: Context, id: String) = prefs(ctx).edit().putString("couleur", id).apply()
 

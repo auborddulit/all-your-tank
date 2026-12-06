@@ -24,12 +24,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Réglages : compte, noms des cuves, préréglages -->
-        <activity
-            android:name=".ReglagesActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
         <!-- Écran d'ajout du widget : fond et couleur (aussi : appui long, crayon) -->
         <activity
             android:name=".ReglageWidgetActivity"

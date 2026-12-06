@@ -42,6 +42,51 @@ class Depot(context: Context) {
     /** Message de la dernière lecture ratée (null si elle a réussi). */
     fun erreurLecture(): String? = Cache.erreur(ctx)
 
+    /** Enregistre le compte, les noms, l'échelle et les préréglages, puis redessine les widgets. */
+    fun enregistrerReglages(r: Reglages, liste: List<Prereglage>) {
+        Reglages.ecrire(ctx, r)
+        Prereglages.ecrire(ctx, liste)
+        mettreAJourWidgets()
+    }
+
+    // ---------------------------------------------------------------- apparence et widgets
+
+    fun theme(): Apparence.Theme = Apparence.theme(ctx)
+    fun couleur(): String = Apparence.couleur(ctx)
+    fun fondWidgets(): Apparence.Fond = Apparence.fondParDefaut(ctx)
+
+    fun ecrireTheme(t: Apparence.Theme) {
+        Apparence.ecrireTheme(ctx, t)
+        mettreAJourWidgets()
+    }
+
+    fun ecrireCouleur(id: String) {
+        Apparence.ecrireCouleur(ctx, id)
+        mettreAJourWidgets()
+    }
+
+    fun ecrireFondWidgets(f: Apparence.Fond) = Apparence.ecrireFondParDefaut(ctx, f)
+
+    /** Les couleurs d'accent proposées : Neutre, les couleurs fixes, puis celle du téléphone (Android 12+). */
+    fun couleursProposees(): List<OptionCouleur> = buildList {
+        add(OptionCouleur(Apparence.NEUTRE, "Neutre", Apparence.teinte(ctx, Apparence.NEUTRE, false), Apparence.teinte(ctx, Apparence.NEUTRE, true)))
+        Apparence.COULEURS.forEach { add(OptionCouleur(it.id, it.nom, it.clair, it.sombre)) }
+        if (Apparence.couleurTelephoneDispo) {
+            add(
+                OptionCouleur(
+                    Apparence.TELEPHONE, "Couleur du téléphone",
+                    Apparence.teinte(ctx, Apparence.TELEPHONE, false), Apparence.teinte(ctx, Apparence.TELEPHONE, true),
+                ),
+            )
+        }
+    }
+
+    /** Redessine tous les widgets posés (après un changement de réglage ou de données). */
+    fun mettreAJourWidgets() = Dessin.mettreAJourTous(ctx)
+
+    /** Programme la relecture régulière en arrière-plan (sans la dupliquer). */
+    fun programmerRafraichissement() = RafraichirWorker.programmer(ctx)
+
     // ---------------------------------------------------------------- dernières valeurs
 
     /**

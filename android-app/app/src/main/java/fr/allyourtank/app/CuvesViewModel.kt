@@ -18,14 +18,15 @@ import java.time.Instant
  * demandent des actions (actualiser, ouvrir une cuve, envoyer une consigne).
  * Il ne parle qu'au Depot.
  *
- * Il garde aussi l'écran affiché (accueil ou détail d'une cuve) : c'est
- * toute la « navigation » de l'appli.
+ * Il garde aussi l'écran affiché (accueil, détail d'une cuve ou réglages) :
+ * c'est toute la « navigation » de l'appli.
  */
 
 /** L'écran affiché. */
 sealed interface Ecran {
     data object Accueil : Ecran
     data class Detail(val n: Int) : Ecran   // n = 1, 2 ou 3
+    data object Reglages : Ecran
 }
 
 /** La courbe d'une cuve : en chargement, prête, ou indisponible. */
@@ -83,6 +84,9 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _detail = MutableStateFlow(EtatDetail())
     val detail: StateFlow<EtatDetail> = _detail.asStateFlow()
+
+    private val _reglages = MutableStateFlow(EtatReglages())
+    val reglages: StateFlow<EtatReglages> = _reglages.asStateFlow()
 
     private val _envoi = MutableStateFlow<Envoi>(Envoi.Repos)
     val envoi: StateFlow<Envoi> = _envoi.asStateFlow()
@@ -220,6 +224,76 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
         if (nom.isBlank()) return
         depot.enregistrerPrereglage(Prereglage(nom.trim(), cible, tolerance))
         afficherCache()
+    }
+
+    // ---------------------------------------------------------------- réglages
+
+    /** Ouvre les Réglages, remplis avec ce qui est enregistré. */
+    fun ouvrirReglages() {
+        _reglages.value = Formulaire.depuis(depot.reglages(), depot.prereglages()).copy(
+            theme = depot.theme(),
+            couleur = depot.couleur(),
+            fondWidgets = depot.fondWidgets(),
+            couleurs = depot.couleursProposees(),
+        )
+        _ecran.value = Ecran.Reglages
+    }
+
+    /** Une saisie dans le formulaire (rien n'est enregistré avant « Enregistrer et tester »). */
+    fun modifierReglages(changement: (EtatReglages) -> EtatReglages) = _reglages.update(changement)
+
+    /** « Enregistrer et tester » : enregistre tout, puis essaie de lire Adafruit IO. */
+    fun enregistrerReglages() {
+        val f = _reglages.value
+        if (f.enCours) return
+        val ancien = depot.reglages()
+        val echelle = Formulaire.lireEchelle(f.echelleMin, f.echelleMax, ancien.echelleMin, ancien.echelleMax)
+        val (liste, ignorees) = Formulaire.lirePrereglages(f.prereglages)
+        val r = Reglages(f.utilisateur, f.cle, f.noms, echelle.mini, echelle.maxi)
+        depot.enregistrerReglages(r, liste)
+        val avertissements = Formulaire.avertissements(ignorees, echelle.probleme)
+        // Une échelle refusée revient à l'ancienne dans les champs
+        _reglages.update { it.copy(echelleMin = Format.envoi(echelle.mini), echelleMax = Format.envoi(echelle.maxi)) }
+        afficherCache()
+
+        if (!r.complets) {
+            _reglages.update {
+                it.copy(message = "Enregistré. Indiquez votre nom d'utilisateur et votre clé Adafruit IO.$avertissements")
+            }
+            return
+        }
+        _reglages.update { it.copy(enCours = true, message = "Connexion à Adafruit IO…") }
+        viewModelScope.launch {
+            val message = try {
+                val feeds = withContext(Dispatchers.IO) { depot.lire() }
+                val n = (1..NB_CUVES).count { feeds["cuve$it"] != null }
+                if (n == 0) "Connexion réussie, mais aucun feed cuve1, cuve2 ou cuve3 sur ce compte."
+                else "✓ Enregistré, connexion réussie ($n cuve(s) trouvée(s))."
+            } catch (e: ErreurLecture) {
+                "✗ " + e.message
+            }
+            _reglages.update { it.copy(enCours = false, message = message + avertissements) }
+            depot.mettreAJourWidgets()
+            depot.programmerRafraichissement()
+            afficherCache()
+            actualiser(forcer = false)
+        }
+    }
+
+    /** Thème, couleur d'accent, fond des nouveaux widgets : appliqués tout de suite. */
+    fun choisirTheme(t: Apparence.Theme) {
+        depot.ecrireTheme(t)
+        _reglages.update { it.copy(theme = t) }
+    }
+
+    fun choisirCouleur(id: String) {
+        depot.ecrireCouleur(id)
+        _reglages.update { it.copy(couleur = id) }
+    }
+
+    fun choisirFondWidgets(f: Apparence.Fond) {
+        depot.ecrireFondWidgets(f)
+        _reglages.update { it.copy(fondWidgets = f) }
     }
 
     /** L'écran a montré le résultat de l'envoi : on revient au repos. */

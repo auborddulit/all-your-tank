@@ -32,13 +32,14 @@ import androidx.compose.ui.Modifier
 import fr.allyourtank.app.ui.AccueilEcran
 import fr.allyourtank.app.ui.ConsigneFeuille
 import fr.allyourtank.app.ui.DetailEcran
+import fr.allyourtank.app.ui.ReglagesEcran
 import fr.allyourtank.app.ui.ThemeAppli
 
 /**
  * L'activité de l'appli (icône de l'écran d'accueil du téléphone), écrite en
- * Compose. Elle montre l'accueil (les 3 cuves) ou le détail d'une cuve,
- * selon l'écran courant gardé dans le ViewModel ; le bouton retour du
- * téléphone revient à l'accueil.
+ * Compose. Elle montre l'accueil (les 3 cuves), le détail d'une cuve ou les
+ * réglages, selon l'écran courant gardé dans le ViewModel ; le bouton retour
+ * du téléphone revient à l'accueil.
  *
  * Le widget et les notifications l'ouvrent avec EXTRA_CUVE (0, 1 ou 2) pour
  * aller directement au détail d'une cuve.
@@ -81,6 +82,7 @@ class MainActivity : ComponentActivity() {
                 val accueil by modele.accueil.collectAsState()
                 val detail by modele.detail.collectAsState()
                 val envoi by modele.envoi.collectAsState()
+                val reglages by modele.reglages.collectAsState()
                 var feuilleOuverte by rememberSaveable { mutableStateOf(false) }
                 val messages = remember { SnackbarHostState() }
 
@@ -126,12 +128,30 @@ class MainActivity : ComponentActivity() {
                                 onFermer = { feuilleOuverte = false },
                             )
                         }
+                    } else if (actuel == Ecran.Reglages) {
+                        BackHandler { modele.retour() }
+                        ReglagesEcran(
+                            etat = reglages,
+                            onRetour = { modele.retour() },
+                            onModifier = { changement -> modele.modifierReglages(changement) },
+                            onEnregistrer = { modele.enregistrerReglages() },
+                            // Thème et couleur : on redessine toute l'activité avec les nouvelles couleurs
+                            onTheme = { t ->
+                                modele.choisirTheme(t)
+                                recreate()
+                            },
+                            onCouleur = { id ->
+                                modele.choisirCouleur(id)
+                                recreate()
+                            },
+                            onFondWidgets = { f -> modele.choisirFondWidgets(f) },
+                        )
                     } else {
                         AccueilEcran(
                             etat = accueil,
                             onActualiser = { modele.actualiser(forcer = true) },
                             onOuvrirCuve = { n -> modele.ouvrirDetail(n) },
-                            onReglages = { startActivity(Intent(this@MainActivity, ReglagesActivity::class.java)) },
+                            onReglages = { modele.ouvrirReglages() },
                         )
                     }
                     SnackbarHost(
