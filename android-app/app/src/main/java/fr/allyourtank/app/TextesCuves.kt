@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.time.temporal.ChronoUnit
 
 /*
@@ -95,7 +96,60 @@ object TextesCuves {
         return "$nom : ${Format.temp(e.temp)} °C, $etat$tolerance"
     }
 
-    // ---------------------------------------------------------------- axe des heures
+    // ---------------------------------------------------------------- détail
+
+    /** Sous le grand cadran : « +1,4 °C au-dessus de la tolérance (22) », ou null si dans la tolérance. */
+    fun horsTolerance(e: EtatCuve): Ligne? {
+        if (e.temp == null || e.cible == null || e.fourchette == null || e.ancienne) return null
+        val haut = e.cible + e.fourchette
+        val bas = e.cible - e.fourchette
+        return when {
+            e.temp > haut -> Ligne("${Format.ecart(e.temp - haut)} °C au-dessus de la tolérance (${Format.court(haut)})", Ton.ALERTE)
+            e.temp < bas -> Ligne("${Format.temp(bas - e.temp)} °C en dessous de la tolérance (${Format.court(bas)})", Ton.FROID)
+            else -> null
+        }
+    }
+
+    /** « 7 h » ou « 7 h 05 ». */
+    fun heureMinutes(t: ZonedDateTime): String =
+        if (t.minute == 0) "${t.hour} h" else "${t.hour} h ${String.format(Locale.ROOT, "%02d", t.minute)}"
+
+    private val JOUR_SEMAINE = DateTimeFormatter.ofPattern("EEEE", Locale.FRANCE)
+    private val JOUR_MOIS = DateTimeFormatter.ofPattern("d MMM", Locale.FRANCE)
+    private val JOUR_COURT = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
+
+    /** « Depuis 7 h ce matin », « Depuis hier, 18 h », « Depuis lundi, 9 h », « Depuis le 20 nov. ». */
+    fun depuis(quand: Instant, maintenant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
+        val t = quand.atZone(zone)
+        val aujourdhui = maintenant.atZone(zone).toLocalDate()
+        val jours = ChronoUnit.DAYS.between(t.toLocalDate(), aujourdhui)
+        val h = heureMinutes(t)
+        return when {
+            jours <= 0L -> when {
+                t.hour < 12 -> "Depuis $h ce matin"
+                t.hour < 18 -> "Depuis $h cet après-midi"
+                else -> "Depuis $h ce soir"
+            }
+            jours == 1L -> "Depuis hier, $h"
+            jours < 7L -> "Depuis ${JOUR_SEMAINE.format(t)}, $h"
+            else -> "Depuis le ${JOUR_MOIS.format(t)}"
+        }
+    }
+
+    /** Étiquette d'un changement de consigne sur le graphique : « 7 h · Repos diacétyle », « lun. 7 h · 21 ±1 »… */
+    fun etiquetteChangement(p: Palier, periode: Periode, prereglages: List<Prereglage>, zone: ZoneId = ZoneId.systemDefault()): String {
+        val t = p.debut.atZone(zone)
+        val quand = when (periode) {
+            Periode.H6, Periode.H24 -> heureMinutes(t)
+            Periode.J7 -> "${JOUR_COURT.format(t)} ${t.hour} h"
+            Periode.J30 -> JOUR_MOIS.format(t)
+        }
+        val quoi = prereglageCorrespondant(prereglages, p.cible, p.tolerance)?.nom
+            ?: "${Format.court(p.cible)} ±${Format.court(p.tolerance)}"
+        return "$quand · $quoi"
+    }
+
+    // ---------------------------------------------------------------- axe des temps
 
     /**
      * Les repères verticaux d'une courbe 24 h : heures rondes toutes les
@@ -110,6 +164,37 @@ object TextesCuves {
 
     /** « 13 h » */
     fun heure(t: ZonedDateTime): String = "${t.hour} h"
+
+    /** Un repère vertical et son étiquette. */
+    data class Repere(val quand: ZonedDateTime, val texte: String)
+
+    /** L'axe des temps d'une courbe : son début (la fin est « maintenant ») et ses repères. */
+    data class AxeTemps(val debut: ZonedDateTime, val reperes: List<Repere>)
+
+    /**
+     * L'axe des temps selon la période :
+     *  6 h : toutes les heures ; 24 h : toutes les 6 h ; 7 jours : chaque
+     *  minuit (« lun. ») ; 30 jours : chaque semaine (« 23 nov. »).
+     */
+    fun axeTemps(periode: Periode, maintenant: ZonedDateTime): AxeTemps = when (periode) {
+        Periode.H6 -> heures(maintenant, 6, 1)
+        Periode.H24 -> heures(maintenant, 24, 6)
+        Periode.J7 -> {
+            val minuit = maintenant.truncatedTo(ChronoUnit.DAYS)
+            val reperes = (0L..7L).map { minuit.minusDays(7 - it) }
+            AxeTemps(reperes.first(), reperes.map { Repere(it, JOUR_COURT.format(it)) })
+        }
+        Periode.J30 -> {
+            val minuit = maintenant.truncatedTo(ChronoUnit.DAYS)
+            val reperes = (0L..4L).map { minuit.minusDays(28 - 7 * it) }
+            AxeTemps(minuit.minusDays(30), reperes.map { Repere(it, JOUR_MOIS.format(it)) })
+        }
+    }
+
+    private fun heures(maintenant: ZonedDateTime, heures: Long, pas: Long): AxeTemps {
+        val reperes = reperesHeures(maintenant, heures, pas)
+        return AxeTemps(reperes.first(), reperes.map { Repere(it, heure(it)) })
+    }
 }
 
 /** Une consigne valable de « debut » à « fin » : un palier de la bande de tolérance. */
@@ -153,6 +238,20 @@ object Bande {
             }
         }
         return resultat
+    }
+
+    /**
+     * Le dernier vrai changement de consigne (cible ou tolérance différente de
+     * la précédente) ; si rien n'a jamais changé, la première valeur connue.
+     */
+    fun dernierChangement(cibles: List<Point>, tolerances: List<Point>): Instant? =
+        listOfNotNull(dernierChangement(cibles), dernierChangement(tolerances)).maxOrNull()
+
+    private fun dernierChangement(points: List<Point>): Instant? {
+        for (i in points.indices.reversed()) {
+            if (i == 0 || points[i].valeur != points[i - 1].valeur) return points[i].instant
+        }
+        return null
     }
 
     /** La dernière valeur envoyée au plus tard à l'instant t (null si aucune). */

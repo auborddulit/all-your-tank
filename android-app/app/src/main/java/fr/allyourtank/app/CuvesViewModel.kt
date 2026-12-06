@@ -18,8 +18,15 @@ import java.time.Instant
  * demandent des actions (actualiser, ouvrir une cuve, envoyer une consigne).
  * Il ne parle qu'au Depot.
  *
- * (Étape 3 de la refonte : seul l'accueil l'utilise pour l'instant.)
+ * Il garde aussi l'écran affiché (accueil ou détail d'une cuve) : c'est
+ * toute la « navigation » de l'appli.
  */
+
+/** L'écran affiché. */
+sealed interface Ecran {
+    data object Accueil : Ecran
+    data class Detail(val n: Int) : Ecran   // n = 1, 2 ou 3
+}
 
 /** La courbe d'une cuve : en chargement, prête, ou indisponible. */
 sealed interface Courbe {
@@ -28,8 +35,14 @@ sealed interface Courbe {
     data class Indisponible(val message: String) : Courbe
 }
 
-/** Une carte de l'accueil. n = numéro de la cuve (1, 2 ou 3). */
-data class CarteCuve(val n: Int, val nom: String, val etat: EtatCuve, val courbe: Courbe)
+/** Une carte de l'accueil. n = numéro de la cuve (1, 2 ou 3) ; dateMesure = heure de la dernière mesure. */
+data class CarteCuve(
+    val n: Int,
+    val nom: String,
+    val etat: EtatCuve,
+    val courbe: Courbe,
+    val dateMesure: Instant? = null,
+)
 
 /** L'écran d'accueil. Les cartes sont déjà dans l'ordre d'affichage (alertes en tête). */
 data class EtatAccueil(
@@ -62,6 +75,9 @@ sealed interface Envoi {
 class CuvesViewModel(app: Application) : AndroidViewModel(app) {
     private val depot = Depot(app)
 
+    private val _ecran = MutableStateFlow<Ecran>(Ecran.Accueil)
+    val ecran: StateFlow<Ecran> = _ecran.asStateFlow()
+
     private val _accueil = MutableStateFlow(EtatAccueil())
     val accueil: StateFlow<EtatAccueil> = _accueil.asStateFlow()
 
@@ -82,6 +98,16 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
     fun reprendre() {
         afficherCache()
         actualiser(forcer = false)
+        // Le graphique du détail ouvert : relu depuis le cache s'il est frais
+        val e = _ecran.value
+        if (e is Ecran.Detail) choisirPeriode(e.n, _detail.value.periode)
+    }
+
+    /** Bouton retour : du détail vers l'accueil. Renvoie false s'il n'y a rien à faire. */
+    fun retour(): Boolean {
+        if (_ecran.value == Ecran.Accueil) return false
+        _ecran.value = Ecran.Accueil
+        return true
     }
 
     // ---------------------------------------------------------------- accueil
@@ -96,7 +122,10 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
             it.copy(
                 compteRegle = r.complets,
                 cartes = ordreCartes(etats).map { i ->
-                    CarteCuve(i + 1, r.noms[i], etats[i], courbes[i + 1] ?: Courbe.Chargement)
+                    CarteCuve(
+                        i + 1, r.noms[i], etats[i], courbes[i + 1] ?: Courbe.Chargement,
+                        LectureJson.date(feeds["cuve${i + 1}"]?.date),
+                    )
                 },
                 heureLecture = depot.heureLecture(),
                 erreur = depot.erreurLecture(),
@@ -147,11 +176,17 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------------------------------------------------------- détail
 
     /** Ouvre le détail de la cuve n (1, 2 ou 3), sur 24 h. */
-    fun ouvrirDetail(n: Int) = choisirPeriode(n, Periode.H24)
+    fun ouvrirDetail(n: Int) {
+        val cuve = n.coerceIn(1, NB_CUVES)
+        _ecran.value = Ecran.Detail(cuve)
+        choisirPeriode(cuve, Periode.H24)
+    }
 
     /** Change la période du graphique du détail. */
     fun choisirPeriode(n: Int, periode: Periode) {
-        _detail.value = EtatDetail(n, periode, Courbe.Chargement)
+        // Même cuve et même période : on garde la courbe affichée pendant la relecture
+        val actuel = _detail.value
+        if (actuel.n != n || actuel.periode != periode) _detail.value = EtatDetail(n, periode, Courbe.Chargement)
         viewModelScope.launch {
             val courbe = lireCourbe(n, periode, forcer = false)
             // L'utilisateur a pu changer de cuve ou de période entre-temps

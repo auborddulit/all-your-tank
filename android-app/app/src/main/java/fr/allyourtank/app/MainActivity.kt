@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,15 +16,20 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import fr.allyourtank.app.ui.AccueilEcran
+import fr.allyourtank.app.ui.DetailEcran
 import fr.allyourtank.app.ui.ThemeAppli
 
 /**
  * L'activité de l'appli (icône de l'écran d'accueil du téléphone), écrite en
- * Compose. Elle montre l'accueil : les 3 cuves sur un seul écran.
+ * Compose. Elle montre l'accueil (les 3 cuves) ou le détail d'une cuve,
+ * selon l'écran courant gardé dans le ViewModel ; le bouton retour du
+ * téléphone revient à l'accueil.
  *
  * Le widget et les notifications l'ouvrent avec EXTRA_CUVE (0, 1 ou 2) pour
- * aller directement à une cuve. Pendant la refonte, « aller à une cuve »
- * ouvre l'ancien écran (AncienEcranActivity), en attendant le nouveau détail.
+ * aller directement au détail d'une cuve.
+ *
+ * Pendant la refonte, « Modifier » ouvre encore l'ancien écran
+ * (AncienEcranActivity), en attendant la feuille de consigne (étape 5).
  */
 class MainActivity : ComponentActivity() {
 
@@ -58,13 +64,31 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             ThemeAppli {
-                val etat by modele.accueil.collectAsState()
-                AccueilEcran(
-                    etat = etat,
-                    onActualiser = { modele.actualiser(forcer = true) },
-                    onOuvrirCuve = { n -> ouvrirCuve(n - 1) },
-                    onReglages = { startActivity(Intent(this, ReglagesActivity::class.java)) },
-                )
+                val ecran by modele.ecran.collectAsState()
+                val accueil by modele.accueil.collectAsState()
+                val detail by modele.detail.collectAsState()
+
+                val actuel = ecran
+                val carte = (actuel as? Ecran.Detail)?.let { d -> accueil.cartes.firstOrNull { it.n == d.n } }
+                if (carte != null) {
+                    // Bouton retour du téléphone : revenir à l'accueil
+                    BackHandler { modele.retour() }
+                    DetailEcran(
+                        carte = carte,
+                        accueil = accueil,
+                        detail = detail,
+                        onRetour = { modele.retour() },
+                        onPeriode = { p -> modele.choisirPeriode(carte.n, p) },
+                        onModifier = { ouvrirAncienEcran(carte.n - 1) },
+                    )
+                } else {
+                    AccueilEcran(
+                        etat = accueil,
+                        onActualiser = { modele.actualiser(forcer = true) },
+                        onOuvrirCuve = { n -> modele.ouvrirDetail(n) },
+                        onReglages = { startActivity(Intent(this, ReglagesActivity::class.java)) },
+                    )
+                }
             }
         }
 
@@ -89,16 +113,16 @@ class MainActivity : ComponentActivity() {
 
     private fun apparenceActuelle() = "${Apparence.theme(this)}/${Apparence.couleur(this)}"
 
-    /** Si l'intention demande une cuve, l'ouvrir. */
+    /** Si l'intention demande une cuve (widget, notification), ouvrir son détail. */
     private fun suivre(intent: Intent?) {
         if (intent?.hasExtra(EXTRA_CUVE) == true) {
-            ouvrirCuve(intent.getIntExtra(EXTRA_CUVE, 0))
+            modele.ouvrirDetail(intent.getIntExtra(EXTRA_CUVE, 0).coerceIn(0, NB_CUVES - 1) + 1)
             intent.removeExtra(EXTRA_CUVE)
         }
     }
 
-    /** Ouvre la cuve i (0, 1 ou 2). Provisoire : l'ancien écran, jusqu'à l'étape 5. */
-    private fun ouvrirCuve(i: Int) {
+    /** Provisoire (jusqu'à l'étape 5) : l'ancien écran, pour changer la consigne de la cuve i (0, 1 ou 2). */
+    private fun ouvrirAncienEcran(i: Int) {
         startActivity(
             Intent(this, AncienEcranActivity::class.java)
                 .putExtra(EXTRA_CUVE, i.coerceIn(0, NB_CUVES - 1)),

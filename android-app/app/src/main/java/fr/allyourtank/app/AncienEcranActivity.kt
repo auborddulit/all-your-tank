@@ -19,8 +19,8 @@ import java.util.Locale
 
 /**
  * L'ancien écran d'une cuve (onglets, cadran, consigne, préréglages).
- * PROVISOIRE : pendant la refonte, l'accueil l'ouvre quand on touche une
- * carte, pour pouvoir encore changer une consigne. Supprimé à l'étape 5,
+ * PROVISOIRE : pendant la refonte, le bouton « Modifier » du détail l'ouvre,
+ * pour pouvoir encore changer une consigne. Supprimé à l'étape 5,
  * quand le détail et la feuille de consigne en Compose le remplacent.
  */
 class AncienEcranActivity : Base() {

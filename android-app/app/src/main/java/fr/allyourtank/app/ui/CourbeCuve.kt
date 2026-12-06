@@ -24,6 +24,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.allyourtank.app.Axe
 import fr.allyourtank.app.Bande
@@ -31,28 +32,29 @@ import fr.allyourtank.app.Courbe
 import fr.allyourtank.app.EtatCuve
 import fr.allyourtank.app.Format
 import fr.allyourtank.app.Historique
+import fr.allyourtank.app.Periode
+import fr.allyourtank.app.Prereglage
 import fr.allyourtank.app.TextesCuves
 import java.time.Duration
 import java.time.Instant
 import java.time.ZonedDateTime
 
 /*
- * La courbe 24 h en bas d'une carte de l'accueil : températures, bande de
- * tolérance (en escalier si la consigne a changé), ligne de cible en
- * pointillés, graduations à gauche et heures dessous.
+ * La courbe d'une cuve : températures, bande de tolérance (en escalier si la
+ * consigne a changé), ligne de cible en pointillés, graduations à gauche et
+ * heures (ou jours) dessous.
+ *  - accueil : 24 h, 56 dp de haut, 3 graduations ;
+ *  - détail : 6 h à 30 jours, 190 dp, 4 graduations, et un repère à chaque
+ *    changement de consigne (« 7 h · Repos diacétyle »).
  *
  * Sa hauteur ne change jamais (chargement, erreur ou courbe), pour que
  * toutes les cartes aient la même hauteur.
  */
 
 private val HAUT = 6.dp          // marge au-dessus (étiquette du haut)
-private val TRACE = 56.dp        // hauteur du tracé
+private val HAUT_REPERES = 20.dp // marge au-dessus quand on écrit les changements de consigne
 private val AXE = 18.dp          // heures sous la courbe
 private val COLONNE = 18.dp      // nombres à gauche
-private val HAUTEUR_TOTALE = HAUT + TRACE + AXE
-
-/** Au-delà de cet écart entre deux mesures, la courbe s'interrompt (boîtier coupé). */
-private val TROU: Duration = Duration.ofMinutes(30)
 
 @Composable
 fun CourbeCuve(
@@ -61,16 +63,25 @@ fun CourbeCuve(
     etat: EtatCuve,
     fondCarte: Color,
     modifier: Modifier = Modifier,
+    periode: Periode = Periode.H24,
+    hauteurTrace: Dp = 56.dp,
+    nbGraduations: Int = 3,
+    /** Préréglages pour nommer les changements de consigne ; null = pas de repères de changement. */
+    changements: List<Prereglage>? = null,
 ) {
-    val zone = Modifier.fillMaxWidth().height(HAUTEUR_TOTALE)
+    val haut = if (changements != null) HAUT_REPERES else HAUT
+    val zone = Modifier.fillMaxWidth().height(haut + hauteurTrace + AXE)
     when (courbe) {
         is Courbe.Chargement -> Box(modifier.then(zone))   // place gardée, vide
         is Courbe.Indisponible -> Message("Historique indisponible", modifier.then(zone))
         is Courbe.Prete -> {
             if (courbe.historique.temperatures.isEmpty()) {
-                Message("Pas de mesure sur 24 h", modifier.then(zone))
+                Message("Pas de mesure sur ${periode.libelle}", modifier.then(zone))
             } else {
-                Trace(nom, courbe.historique, etat, fondCarte, modifier.then(zone))
+                Trace(
+                    nom, courbe.historique, etat, fondCarte, modifier.then(zone),
+                    periode, haut, hauteurTrace, nbGraduations, changements,
+                )
             }
         }
     }
@@ -84,43 +95,57 @@ private fun Message(texte: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Trace(nom: String, h: Historique, etat: EtatCuve, fondCarte: Color, modifier: Modifier) {
+private fun Trace(
+    nom: String,
+    h: Historique,
+    etat: EtatCuve,
+    fondCarte: Color,
+    modifier: Modifier,
+    periode: Periode,
+    haut: Dp,
+    hauteurTrace: Dp,
+    nbGraduations: Int,
+    changements: List<Prereglage>?,
+) {
     val c = couleurs()
     val mesureur = rememberTextMeasurer()
     val styleAxe = MaterialTheme.typography.labelSmall.copy(color = c.attenue)
+    val styleRepere = MaterialTheme.typography.labelSmall.copy(color = c.encre)
 
-    // Période affichée : du premier repère (heure ronde d'il y a 24 h) à maintenant
+    // Période affichée : du début de l'axe (heure ou jour rond) à maintenant
     val maintenant = ZonedDateTime.now()
-    val reperes = TextesCuves.reperesHeures(maintenant)
-    val debut = reperes.first().toInstant()
+    val axe = TextesCuves.axeTemps(periode, maintenant)
+    val debut = axe.debut.toInstant()
     val fin = maintenant.toInstant()
     val points = h.temperatures.filter { !it.instant.isBefore(debut) }
     val paliers = Bande.paliers(h.cibles, h.tolerances, debut, fin, etat.cible, etat.fourchette)
+    // Au-delà de cet écart entre deux mesures, la courbe s'interrompt (boîtier coupé)
+    val trou = maxOf(Duration.ofMinutes(30), Duration.ofMinutes(3L * periode.resolution))
 
     // Échelle verticale propre à la cuve, bande de tolérance comprise
     val valeurs = points.map { it.valeur } +
         paliers.flatMap { listOf(it.cible - it.tolerance, it.cible + it.tolerance) }
-    val (bas, haut) = Axe.bornes(valeurs) ?: Pair(0.0, 1.0)
-    val graduations = Axe.graduations(bas, haut, 3)
+    val (bas, hautY) = Axe.bornes(valeurs) ?: Pair(0.0, 1.0)
+    val graduations = Axe.graduations(bas, hautY, nbGraduations)
 
     val couleurCourbe = when {
         etat.chaud -> c.alerte
         etat.froid -> c.froid
         else -> c.encre
     }
-    val description = if (points.isEmpty()) "Courbe 24 h de $nom : pas de mesure" else
-        "Courbe 24 h de $nom : de ${Format.temp(points.minOf { it.valeur })} " +
+    val description = if (points.isEmpty()) "Courbe ${periode.libelle} de $nom : pas de mesure" else
+        "Courbe ${periode.libelle} de $nom : de ${Format.temp(points.minOf { it.valeur })} " +
             "à ${Format.temp(points.maxOf { it.valeur })} °C"
 
     Canvas(modifier.semantics { contentDescription = description }) {
         val gauche = COLONNE.toPx() + 4.dp.toPx()
         val droite = size.width - 6.dp.toPx()     // place pour le point final
-        val dessus = HAUT.toPx()
-        val dessous = dessus + TRACE.toPx()
+        val dessus = haut.toPx()
+        val dessous = dessus + hauteurTrace.toPx()
         val duree = Duration.between(debut, fin).toMillis().coerceAtLeast(1).toFloat()
 
         fun x(t: Instant) = gauche + (droite - gauche) * Duration.between(debut, t).toMillis() / duree
-        fun y(v: Double) = (dessous - (dessous - dessus) * ((v - bas) / (haut - bas))).toFloat()
+        fun y(v: Double) = (dessous - (dessous - dessus) * ((v - bas) / (hautY - bas))).toFloat()
 
         val pointilles = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
 
@@ -131,11 +156,11 @@ private fun Trace(nom: String, h: Historique, etat: EtatCuve, fondCarte: Color, 
             drawText(t, topLeft = Offset(COLONNE.toPx() - t.size.width, y(v) - t.size.height / 2f))
         }
 
-        // Repères toutes les 6 h et heures dessous
-        reperes.forEachIndexed { i, r ->
-            val xr = x(r.toInstant())
+        // Repères verticaux et heures (ou jours) dessous
+        axe.reperes.forEachIndexed { i, r ->
+            val xr = x(r.quand.toInstant())
             drawLine(c.grille, Offset(xr, dessus), Offset(xr, dessous), 1.dp.toPx(), pathEffect = pointilles)
-            etiquetteHeure(mesureur, TextesCuves.heure(r), styleAxe, xr, dessous, gauche, size.width, i == reperes.lastIndex)
+            etiquetteHeure(mesureur, r.texte, styleAxe, xr, dessous, gauche, size.width, i == axe.reperes.lastIndex)
         }
 
         // Bande de tolérance et ligne de cible
@@ -150,11 +175,28 @@ private fun Trace(nom: String, h: Historique, etat: EtatCuve, fondCarte: Color, 
             drawLine(c.accent, Offset(x1, y(p.cible)), Offset(x2, y(p.cible)), 1.2.dp.toPx(), pathEffect = pointilles)
         }
 
+        // Détail : un repère à chaque changement de consigne, avec son étiquette
+        if (changements != null) {
+            var finEtiquette = Float.NEGATIVE_INFINITY
+            paliers.filter { it.debut.isAfter(debut) }.forEach { p ->
+                val xc = x(p.debut)
+                drawLine(c.accent, Offset(xc, dessus - 4.dp.toPx()), Offset(xc, dessous), 1.dp.toPx(), pathEffect = pointilles)
+                val t = mesureur.measure(TextesCuves.etiquetteChangement(p, periode, changements), styleRepere)
+                val w = t.size.width.toFloat()
+                // À droite du repère, ou à sa gauche s'il est trop près du bord
+                val xt = if (xc + 3.dp.toPx() + w <= size.width) xc + 3.dp.toPx() else xc - 3.dp.toPx() - w
+                if (xt > finEtiquette) {   // pas d'étiquettes qui se chevauchent
+                    drawText(t, topLeft = Offset(xt, dessus - 4.dp.toPx() - t.size.height))
+                    finEtiquette = xt + w + 6.dp.toPx()
+                }
+            }
+        }
+
         // La courbe, interrompue là où il manque des mesures
         val chemin = Path()
         points.forEachIndexed { i, p ->
-            val trou = i == 0 || Duration.between(points[i - 1].instant, p.instant) > TROU
-            if (trou) chemin.moveTo(x(p.instant), y(p.valeur)) else chemin.lineTo(x(p.instant), y(p.valeur))
+            val coupe = i == 0 || Duration.between(points[i - 1].instant, p.instant) > trou
+            if (coupe) chemin.moveTo(x(p.instant), y(p.valeur)) else chemin.lineTo(x(p.instant), y(p.valeur))
         }
         drawPath(chemin, couleurCourbe, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 
