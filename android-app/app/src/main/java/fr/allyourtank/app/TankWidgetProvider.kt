@@ -1,49 +1,48 @@
 package fr.allyourtank.app
 
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.content.Intent
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import fr.allyourtank.app.widget.CuvesWidget
 
-/** Le widget : reçoit les événements d'Android et des appuis sur le widget. */
-class TankWidgetProvider : AppWidgetProvider() {
+/*
+ * Ce fichier reste à la racine du paquet (et non dans widget/) : son nom
+ * complet, fr.allyourtank.app.TankWidgetProvider, est écrit dans le
+ * manifeste. S'il changeait, les widgets déjà posés disparaîtraient.
+ */
+
+/**
+ * Le récepteur du widget : reçoit les événements d'Android (widget posé,
+ * redimensionné, retiré…). Le dessin est fait par CuvesWidget (Glance).
+ */
+class TankWidgetProvider : GlanceAppWidgetReceiver() {
+
+    override val glanceAppWidget: GlanceAppWidget = CuvesWidget()
 
     override fun onEnabled(ctx: Context) {
+        super.onEnabled(ctx)
         // Premier widget posé sur l'écran d'accueil
         RafraichirWorker.programmer(ctx)
         RafraichirWorker.maintenant(ctx)
     }
 
     override fun onUpdate(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
-        // Redessine avec les dernières valeurs connues, et s'assure que le
-        // rafraîchissement régulier est programmé (sans en relancer un autre).
-        Dessin.mettreAJourTous(ctx)
+        // Glance redessine les widgets ; on s'assure que le rafraîchissement
+        // régulier est programmé (sans en relancer un autre).
+        super.onUpdate(ctx, manager, ids)
         RafraichirWorker.programmer(ctx)
     }
 
-    override fun onAppWidgetOptionsChanged(ctx: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle) {
-        // Le widget a été redimensionné : on le redessine à sa nouvelle taille
-        Dessin.mettreAJourTous(ctx)
-    }
-
     override fun onDeleted(ctx: Context, ids: IntArray) {
+        super.onDeleted(ctx, ids)
         // Widgets retirés : oublier leur fond et leur couleur
         ids.forEach { Apparence.oublierWidget(ctx, it) }
     }
 
     override fun onDisabled(ctx: Context) {
+        super.onDisabled(ctx)
         // Dernier widget retiré : plus besoin de lire Adafruit IO
         RafraichirWorker.arreter(ctx)
-    }
-
-    override fun onReceive(ctx: Context, intent: Intent) {
-        super.onReceive(ctx, intent)
-        if (intent.action == ACTION_RAFRAICHIR) {
-            RafraichirWorker.maintenant(ctx)
-        }
-    }
-
-    companion object {
-        const val ACTION_RAFRAICHIR = "fr.allyourtank.app.RAFRAICHIR"
     }
 }

@@ -111,7 +111,7 @@ object Alertes {
         )
         val n = Notification.Builder(ctx, CANAL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor(Palette.actuelle(ctx).bande)
+            .setColor(Apparence.teinte(ctx, Apparence.couleur(ctx), Apparence.nuit(ctx)))
             .setContentTitle(t.titre)
             .setContentText(t.detail)
             .setStyle(Notification.BigTextStyle().bigText(t.detail))

@@ -66,6 +66,19 @@ object Format {
     /** 18.66 → "18,7" */
     fun temp(v: Double): String = String.format(Locale.FRANCE, "%.1f", v)
 
+    /**
+     * Écart signé, une décimale, avec un vrai signe moins :
+     * 1.4 → "+1,4" ; -0.8 → "−0,8" ; 0.02 → "0,0".
+     */
+    fun ecart(v: Double): String {
+        val t = temp(abs(v))
+        return when {
+            t == temp(0.0) -> t
+            v > 0 -> "+$t"
+            else -> "\u2212$t"
+        }
+    }
+
     fun duree(minutes: Long): String = when {
         minutes < 60 -> "$minutes min"
         minutes < 48 * 60 -> "${minutes / 60} h"

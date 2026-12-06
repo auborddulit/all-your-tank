@@ -24,8 +24,47 @@ object AdafruitIO {
      * (GET /api/v2/{utilisateur}/feeds). Renvoie : clé du feed → valeur.
      */
     fun lireFeeds(utilisateur: String, cle: String): Map<String, Valeur> {
+        val corps = lire(utilisateur, cle, "feeds", "Compte Adafruit IO introuvable")
+        val feeds = JSONArray(corps)
+        val resultat = mutableMapOf<String, Valeur>()
+        for (i in 0 until feeds.length()) {
+            val f = feeds.getJSONObject(i)
+            val cleFeed = f.optString("key")
+            if (cleFeed.isEmpty()) continue
+            resultat[cleFeed] = Valeur(
+                texte = f.optStringOuNull("last_value"),
+                date = f.optStringOuNull("updated_at"),
+            )
+        }
+        return resultat
+    }
+
+    /**
+     * Historique des températures d'un feed sur une période
+     * (GET …/feeds/{feed}/data/chart?hours=…&resolution=…) :
+     * une moyenne toutes les « resolution » minutes, du plus ancien au plus récent.
+     */
+    fun lireHistorique(utilisateur: String, cle: String, feed: String, periode: Periode): List<Point> {
+        val chemin = "feeds/$feed/data/chart?hours=${periode.heures}&resolution=${periode.resolution}"
+        return LectureJson.chart(lire(utilisateur, cle, chemin, "Feed $feed introuvable sur Adafruit IO"))
+    }
+
+    /**
+     * Les dernières valeurs envoyées dans un feed, avec leur date
+     * (GET …/feeds/{feed}/data?limit=…). Sert pour l'historique de la consigne.
+     */
+    fun lireValeurs(utilisateur: String, cle: String, feed: String, limite: Int = 100): List<Point> {
+        val chemin = "feeds/$feed/data?limit=$limite"
+        return LectureJson.donnees(lire(utilisateur, cle, chemin, "Feed $feed introuvable sur Adafruit IO"))
+    }
+
+    /**
+     * Lecture commune : GET https://io.adafruit.com/api/v2/{utilisateur}/{chemin}.
+     * Renvoie le texte de la réponse, ou lève une ErreurLecture à afficher.
+     */
+    private fun lire(utilisateur: String, cle: String, chemin: String, introuvable: String): String {
         val nom = URLEncoder.encode(utilisateur.trim(), "UTF-8")
-        val connexion = URL("https://io.adafruit.com/api/v2/$nom/feeds").openConnection() as HttpURLConnection
+        val connexion = URL("https://io.adafruit.com/api/v2/$nom/$chemin").openConnection() as HttpURLConnection
         try {
             connexion.connectTimeout = 15_000
             connexion.readTimeout = 15_000
@@ -40,24 +79,11 @@ object AdafruitIO {
             when (code) {
                 200 -> {}
                 401, 403 -> throw ErreurLecture("Nom d'utilisateur ou clé Adafruit IO incorrects")
-                404 -> throw ErreurLecture("Compte Adafruit IO introuvable")
+                404 -> throw ErreurLecture(introuvable)
                 429 -> throw ErreurLecture("Trop de demandes, réessayez dans une minute")
                 else -> throw ErreurLecture("Adafruit IO a répondu : erreur $code")
             }
-
-            val corps = connexion.inputStream.bufferedReader().use { it.readText() }
-            val feeds = JSONArray(corps)
-            val resultat = mutableMapOf<String, Valeur>()
-            for (i in 0 until feeds.length()) {
-                val f = feeds.getJSONObject(i)
-                val cleFeed = f.optString("key")
-                if (cleFeed.isEmpty()) continue
-                resultat[cleFeed] = Valeur(
-                    texte = f.optStringOuNull("last_value"),
-                    date = f.optStringOuNull("updated_at"),
-                )
-            }
-            return resultat
+            return connexion.inputStream.bufferedReader().use { it.readText() }
         } finally {
             connexion.disconnect()
         }

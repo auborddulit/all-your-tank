@@ -13,7 +13,7 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.AllYourTank">
 
-        <!-- Écran des cuves (icône de l'appli) -->
+        <!-- Accueil : les 3 cuves (icône de l'appli), en Compose -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -23,12 +23,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Réglages : compte, noms des cuves, préréglages -->
-        <activity
-            android:name=".ReglagesActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
 
         <!-- Écran d'ajout du widget : fond et couleur (aussi : appui long, crayon) -->
         <activity

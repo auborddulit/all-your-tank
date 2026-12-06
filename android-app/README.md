@@ -4,38 +4,50 @@ Une petite appli Android pour suivre et régler les 3 cuves depuis le téléphon
 avec un widget pour l'écran d'accueil. Elle passe toute seule en mode clair
 (fond blanc) ou sombre (fond noir) selon le réglage du téléphone.
 
-**L'apparence** (Réglages, en haut) :
+**L'accueil** : les 3 cuves en cartes, celles qui demandent l'attention (trop chaude,
+trop froide, sonde muette) en tête. Chaque carte montre le cadran, l'état (« ✓ Dans la
+cible », « ▲ Trop chaud »…), la consigne et la courbe des dernières 24 h. Tirez l'écran
+vers le bas pour tout relire. En attendant la lecture, l'appli montre les dernières
+valeurs et courbes gardées sur le téléphone.
+
+Les cadrans ont tous **la même échelle** (−5 à 35 °C par défaut, réglable) : on voit
+d'un coup d'œil quelle cuve est froide ou chaude. L'arc de couleur est la tolérance,
+l'aiguille la température. Pas d'aiguille s'il n'y a pas eu de mesure depuis plus de
+10 minutes.
+
+**Le détail d'une cuve** (touchez une carte) : un grand cadran, la courbe sur 6 h, 24 h,
+7 jours ou 30 jours avec la bande de tolérance et les changements de consigne, la
+tendance sur 3 h, et la carte **Consigne**. **Modifier** ouvre une feuille : règle
+graduée pour la cible (pas de 0,5 °C), boutons de tolérance, **préréglages** (« Ale :
+19 °C ±1 »…) et **Envoyer au boîtier**. Rien ne part tant qu'on n'a pas touché ce
+bouton ; le boîtier reçoit la consigne quelques secondes plus tard.
+
+**Les réglages** (roue dentée en haut de l'accueil) : compte Adafruit IO, noms des cuves,
+échelle des cadrans, préréglages, et l'apparence :
 
 - **Thème** : comme le téléphone, ou forcé en clair ou en sombre.
-- **Couleur principale** (tolérance sur les cadrans, onglet actif, boutons) : par défaut
-  la **couleur du téléphone**, tirée du fond d'écran (Android 12 et plus), ou une couleur
-  fixe : Ambre, Houblon, Blonde, Cuivre, Prune, Menthe. Le rouge (trop chaud) et le bleu
-  (trop froid) ne changent jamais.
-- **Fond du widget** : opaque, semi-transparent ou transparent, pour les nouveaux widgets.
+- **Couleur d'accent** (tolérance, boutons) : **Neutre** par défaut (noir en clair, blanc
+  en sombre), une couleur fixe (Ambre, Houblon, Blonde, Cuivre, Prune, Menthe) ou la
+  **couleur du téléphone**, tirée du fond d'écran (Android 12 et plus). Le rouge (trop
+  chaud) et le bleu (trop froid) ne changent jamais.
+- **Fond des nouveaux widgets** : opaque, semi-transparent ou transparent.
 
-Quand on pose un widget, un écran s'ouvre pour choisir son fond et sa couleur, avec un
-aperçu ; on y revient par appui long sur le widget, puis le crayon. Sans fond, les textes
-sont blancs avec une légère ombre. Les coins du widget suivent l'arrondi du téléphone, et
-l'icône de l'appli prend les couleurs du téléphone quand « Icônes à thème » est activé.
+**Le widget** : les 3 cuves côte à côte, dans l'ordre 1, 2, 3, chacune avec son cadran.
+Sa disposition suit la place qu'on lui donne (appui long, puis tirer les poignées) :
 
-**Le widget** : pour chaque cuve, un cadran fin à graduations (un trait par degré, la
-tolérance dans la couleur principale, une aiguille courte), la température et le nom. Une cuve trop chaude
-s'affiche en rouge, trop froide en bleu, et en gris quand il n'y a pas eu de mesure
-depuis plus de 10 minutes. Il se met à jour tout seul environ toutes les 15 minutes (le
-minimum qu'Android autorise) ; touchez une cuve pour ouvrir l'appli dessus, ce qui
-relit aussi les températures et met le widget à jour.
+| Place | Contenu |
+|---|---|
+| Petit (2 × 2) | petit cadran, dessous la température et le nom |
+| Très bas (4 × 1) | petit cadran, à côté le nom et la température |
+| Large et peu haut | grand cadran avec la température au centre, le nom dessous |
+| Moyen (4 × 2 et plus) | le nom, le cadran avec la température, puis « 19 ±1 » ou « ▲ CHAUD +1,4 » |
 
-Le widget remplit la place qu'on lui donne (appui long sur le widget, puis tirer les
-poignées) : cadrans et chiffres grandissent avec lui. Très large et bas, les trois
-cadrans se répartissent sur toute la largeur ; plus haut que large, les cuves
-s'empilent, une par ligne.
-
-**L'appli** : un onglet par cuve, le grand cadran, la cible et la tolérance réglables
-avec − / +, et des **préréglages** (« Garde à froid : 2 °C ±1 »…) qui appliquent cible
-et tolérance d'un seul geste. Les réglages partent sur Adafruit IO, et le boîtier les
-reçoit quelques secondes plus tard. Le bouton **↻** relit tout de suite les dernières
-mesures (le boîtier en envoie toutes les 20 secondes) : pratique quand l'e-mail d'alerte
-d'Adafruit arrive.
+Une cuve en alerte se repère à son aiguille et à ses chiffres rouges (bleus si trop
+froide). Le widget suit le mode clair ou sombre du téléphone ; sans fond, il est blanc,
+pour se lire sur le fond d'écran. Il se met à jour environ toutes les 15 minutes (le
+minimum qu'Android autorise) et à chaque ouverture de l'appli. Touchez une cuve pour
+ouvrir son détail. Quand on pose un widget, un écran s'ouvre pour choisir son fond et sa
+couleur, avec un aperçu ; on y revient par appui long sur le widget, puis le crayon.
 
 **Les notifications** : à chaque relevé (environ toutes les 15 minutes), l'appli vérifie
 les cuves et prévient avec une notification, qui suit les réglages du téléphone (son,
@@ -72,12 +84,13 @@ modification de ce dossier.
 
 ## Régler l'appli
 
-1. Ouvrez l'appli **All your tank**, puis **Réglages**.
+1. Ouvrez l'appli **All your tank**, puis **Réglages** (roue dentée en haut).
 2. Entrez votre **nom d'utilisateur** et votre **clé** Adafruit IO (sur io.adafruit.com,
    icône de clé jaune).
 3. Donnez un nom à chaque cuve, par exemple le nom de la bière.
-4. Réglez l'**échelle du cadran** : la température du début et de la fin du grand cadran
-   (par défaut -5 à 35 °C, au moins 5 °C d'écart). Le widget utilise la même échelle.
+4. Réglez l'**échelle des cadrans** : la température du début et de la fin des cadrans
+   (par défaut -5 à 35 °C, au moins 5 °C d'écart). L'appli et le widget utilisent
+   tous la même échelle.
 5. Modifiez la liste des **préréglages** si besoin : nom, cible en °C, tolérance en ± °C.
 6. Touchez **Enregistrer et tester**.
 
@@ -104,33 +117,44 @@ dans les feeds `cible-cuveX` et `fourchette-cuveX` (la tolérance ; `POST …/fe
 | `cible-cuve1` … | Cible (lue et écrite) |
 | `fourchette-cuve1` … | Tolérance ± (lue et écrite) |
 
+Les courbes viennent de l'historique des feeds (`GET …/feeds/{feed}/data/chart`), et les
+changements de consigne des dernières valeurs de `cible-cuveX` et `fourchette-cuveX`.
+Elles sont gardées 5 minutes sur le téléphone avant d'être relues.
+
 Lire ne compte pas dans la limite de 30 valeurs par minute du compte gratuit. Chaque
-réglage envoyé compte pour 2 valeurs ; avec − / +, l'appli attend 1,5 seconde après le
-dernier appui avant d'envoyer, pour ne pas multiplier les envois.
+consigne envoyée compte pour 2 valeurs (cible et tolérance).
 
 ## Pour les curieux : le code
 
+L'interface est écrite avec **Jetpack Compose** (les écrans) et **Jetpack Glance** (le
+widget). Les écrans ne parlent qu'au `CuvesViewModel`, qui ne parle qu'au `Depot` ; la
+tâche de fond passe aussi par le `Depot` : l'appli et le widget montrent les mêmes
+chiffres.
+
 | Fichier | Rôle |
 |---|---|
-| `MainActivity.kt` | Écran des cuves (cadran, consigne, préréglages) |
-| `ReglagesActivity.kt` | Compte, noms des cuves, éditeur de préréglages |
-| `Jauge.kt` | Dessin du cadran (appli et widget) |
+| `MainActivity.kt` | L'activité de l'appli : accueil, détail ou réglages selon l'écran courant |
+| `CuvesViewModel.kt` | L'état de chaque écran, la lecture et l'envoi de la consigne |
+| `Depot.kt` | La seule porte vers les données : Adafruit IO, caches, préférences |
+| `AdafruitIO.kt` | Lecture et envoi vers Adafruit IO, mémoire des dernières valeurs |
+| `Historique.kt`, `CacheHistorique.kt` | Courbes (périodes, lecture du JSON) et leur cache |
 | `Cuve.kt` | État d'une cuve (trop chaud, trop froid…) et mise en forme des nombres |
-| `Prereglages.kt` | Liste des préréglages |
-| `Palette.kt` | Couleurs du mode clair et du mode sombre |
-| `Apparence.kt` | Thème, couleur principale, fond des widgets (Réglages) |
-| `Base.kt` | Base des écrans : applique le thème forcé |
-| `Choix.kt` | Boutons de choix et pastilles de couleur des Réglages |
-| `ReglageWidgetActivity.kt` | Écran d'ajout du widget (fond, couleur, aperçu) |
-| `TankWidgetProvider.kt` | Le widget (événements d'Android, appuis) |
+| `Calculs.kt` | Petits calculs testés : graduations, tendance, angle du cadran, tailles du widget |
+| `TextesCuves.kt` | Les textes affichés (états, consignes, axes des courbes) |
+| `Cadran.kt` | Dessin du cadran, partagé par l'appli et le widget |
+| `Formulaire.kt` | Le formulaire des réglages |
+| `Reglages.kt`, `Prereglages.kt`, `Apparence.kt` | Préférences : compte, noms, échelle, préréglages, thème, couleur, fonds |
+| `ui/` | Les écrans Compose (`AccueilEcran`, `DetailEcran`, `ConsigneFeuille`, `ReglagesEcran`), leurs morceaux (`Cadran`, `CourbeCuve`, `RegleGraduee`) et le thème (`Theme.kt`) |
+| `widget/` | Le widget Glance (`CuvesWidget`), ses images de cadran, sa mise à jour et son écran de réglage |
+| `TankWidgetProvider.kt`, `ReglageWidgetActivity.kt` | Récepteur du widget et écran d'ajout (noms gardés pour les widgets déjà posés) |
 | `Rafraichissement.kt` | Lecture régulière en tâche de fond (WorkManager) |
 | `Alertes.kt` | Notifications : hors tolérance, sonde en erreur, boîtier silencieux |
-| `AdafruitIO.kt` | Lecture et envoi vers Adafruit IO, mémoire des dernières valeurs |
-| `Dessin.kt` | Dessin du widget, adapté à sa taille (3 dispositions) |
-| `res/values/colors.xml`, `res/values-night/colors.xml` | Couleurs neutres, clair et sombre |
+| `src/test/` | Tests sur l'ordinateur (`gradle testReleaseUnitTest`) |
 
-Fabrication : `.github/workflows/appli-android.yml`. Pour fabriquer à la main avec
-Android Studio, ouvrez le dossier `android-app/`.
+Fabrication : `.github/workflows/appli-android.yml` (tests, puis appli). La version
+publiée est réduite par **R8** (code inutilisé retiré, noms raccourcis) ; la table des
+noms (`mapping.txt`) est gardée avec chaque fabrication pour relire une trace de
+plantage. Pour fabriquer à la main avec Android Studio, ouvrez le dossier `android-app/`.
 
 **Clé de signature.** Elle n'est pas dans le code : elle est gardée dans les secrets
 GitHub du dépôt (**Settings > Secrets and variables > Actions**) :

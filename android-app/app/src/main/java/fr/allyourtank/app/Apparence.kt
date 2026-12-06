@@ -7,8 +7,9 @@ import android.os.Build
 /**
  * Apparence choisie dans les Réglages :
  *  - le thème : comme le téléphone, ou forcé en clair ou en sombre ;
- *  - la couleur principale (tolérance, onglet actif, boutons) : celle du
- *    téléphone (tirée du fond d'écran, Android 12 et plus) ou une couleur fixe ;
+ *  - la couleur d'accent (tolérance, boutons) : « Neutre » (noir ou blanc,
+ *    par défaut), une couleur fixe, ou celle du téléphone (tirée du fond
+ *    d'écran, Android 12 et plus) ;
  *  - le fond des widgets : opaque, semi-transparent ou transparent.
  *
  * Le rouge et le bleu des alertes ne changent jamais.
@@ -24,6 +25,9 @@ object Apparence {
     class Couleur(val id: String, val nom: String, val sombre: Int, val clair: Int)
 
     const val TELEPHONE = "telephone"
+
+    /** Couleur « Neutre » : noir en mode clair, blanc en mode sombre (piste A2). */
+    const val NEUTRE = "neutre"
 
     /** Les couleurs fixes (assez claires sur fond noir, assez foncées sur fond blanc). */
     val COULEURS = listOf(
@@ -46,7 +50,8 @@ object Apparence {
 
     fun ecrireTheme(ctx: Context, t: Theme) = prefs(ctx).edit().putString("theme", t.name).apply()
 
-    fun couleur(ctx: Context): String = prefs(ctx).getString("couleur", null) ?: TELEPHONE
+    /** La couleur d'accent ; « Neutre » si l'utilisateur n'en a jamais choisi. */
+    fun couleur(ctx: Context): String = prefs(ctx).getString("couleur", null) ?: NEUTRE
 
     fun ecrireCouleur(ctx: Context, id: String) = prefs(ctx).edit().putString("couleur", id).apply()
 
@@ -81,6 +86,7 @@ object Apparence {
 
     /** La teinte de la couleur principale pour un mode donné. */
     fun teinte(ctx: Context, id: String, nuit: Boolean): Int {
+        if (id == NEUTRE) return if (nuit) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
         if (id == TELEPHONE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             return ctx.getColor(
                 if (nuit) android.R.color.system_accent1_200 else android.R.color.system_accent1_600,

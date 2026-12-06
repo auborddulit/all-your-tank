@@ -1,6 +1,6 @@
 # Fabrique l'appli Android et la publie dans les « Releases » du dépôt.
 # Se lance à chaque modification du dossier android-app/, ou à la main
-# (onglet Actions > Appli Android > Run workflow).
+# (onglet Actions > Appli Android > Run workflow, sur n'importe quelle branche).
 name: Appli Android
 
 on:
@@ -47,6 +47,9 @@ jobs:
             echo "::warning::Pas de secret ANDROID_KEYSTORE_BASE64 : appli signée avec la clé de test."
           fi
 
+      - name: Lancer les tests (src/test)
+        run: gradle testReleaseUnitTest --no-daemon --stacktrace
+
       - name: Fabriquer l'appli
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -61,7 +64,17 @@ jobs:
           name: all-your-tank
           path: android-app/all-your-tank.apk
 
+      # Table des noms raccourcis par R8 : pour relire une trace de plantage
+      - name: Garder la table des noms (mapping.txt)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapping
+          path: android-app/app/build/outputs/mapping/release/mapping.txt
+
+      # Seulement pour main : une fabrication lancée à la main sur une autre
+      # branche (essai) donne l'appli ci-dessus, sans Release publique.
       - name: Publier dans une Release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: appli-v${{ github.run_number }}
