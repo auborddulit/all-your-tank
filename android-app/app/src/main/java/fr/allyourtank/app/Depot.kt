@@ -161,6 +161,22 @@ class Depot(context: Context) {
         )
     }
 
+    /**
+     * L'historique gardé sur le téléphone, quel que soit son âge, sans
+     * lire le réseau (rapide). null s'il n'y en a pas encore. Sert à
+     * montrer l'ancienne courbe pendant qu'on lit la nouvelle.
+     */
+    fun historiqueGarde(n: Int, periode: Periode): Historique? {
+        val temps = cacheHistorique.temperatures(n, periode) ?: return null
+        val consignes = cacheHistorique.consignes(n)
+        return Historique(
+            temperatures = temps.points,
+            cibles = consignes?.cibles ?: emptyList(),
+            tolerances = consignes?.tolerances ?: emptyList(),
+            lu = temps.lu,
+        )
+    }
+
     // ---------------------------------------------------------------- envoi
 
     /**

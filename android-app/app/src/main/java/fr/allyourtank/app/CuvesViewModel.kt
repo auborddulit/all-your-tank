@@ -149,6 +149,14 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
         if (_accueil.value.actualisation) return
         _accueil.update { it.copy(actualisation = true) }
         viewModelScope.launch {
+            // En attendant le réseau : les courbes gardées sur le téléphone
+            for (n in 1..NB_CUVES) {
+                if (courbes[n] !is Courbe.Prete) {
+                    withContext(Dispatchers.IO) { depot.historiqueGarde(n, Periode.H24) }
+                        ?.let { courbes[n] = Courbe.Prete(it) }
+                }
+            }
+            afficherCache()
             if (depot.reglages().complets) {
                 try {
                     withContext(Dispatchers.IO) { depot.lire() }
@@ -194,6 +202,14 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
         val actuel = _detail.value
         if (actuel.n != n || actuel.periode != periode) _detail.value = EtatDetail(n, periode, Courbe.Chargement)
         viewModelScope.launch {
+            // En attendant le réseau : la courbe gardée sur le téléphone, s'il y en a une
+            if (_detail.value.courbe == Courbe.Chargement) {
+                val garde = withContext(Dispatchers.IO) { depot.historiqueGarde(n, periode) }
+                val d = _detail.value
+                if (garde != null && d.n == n && d.periode == periode && d.courbe == Courbe.Chargement) {
+                    _detail.update { it.copy(courbe = Courbe.Prete(garde)) }
+                }
+            }
             val courbe = lireCourbe(n, periode, forcer = false)
             // L'utilisateur a pu changer de cuve ou de période entre-temps
             if (_detail.value.n == n && _detail.value.periode == periode) {
