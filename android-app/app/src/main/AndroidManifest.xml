@@ -13,7 +13,7 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.AllYourTank">
 
-        <!-- Écran des cuves (icône de l'appli) -->
+        <!-- Accueil : les 3 cuves (icône de l'appli), en Compose -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -23,6 +23,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- PROVISOIRE (refonte) : l'ancien écran d'une cuve, ouvert depuis l'accueil -->
+        <activity
+            android:name=".AncienEcranActivity"
+            android:exported="false" />
 
         <!-- Réglages : compte, noms des cuves, préréglages -->
         <activity

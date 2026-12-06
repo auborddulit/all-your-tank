@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
 
 /*
  * Le ViewModel de l'appli : il garde ce que montrent les écrans et survit
@@ -17,8 +18,7 @@ import kotlinx.coroutines.withContext
  * demandent des actions (actualiser, ouvrir une cuve, envoyer une consigne).
  * Il ne parle qu'au Depot.
  *
- * (Étape 2 de la refonte : il existe, mais les écrans XML ne l'utilisent
- * pas encore.)
+ * (Étape 3 de la refonte : seul l'accueil l'utilise pour l'instant.)
  */
 
 /** La courbe d'une cuve : en chargement, prête, ou indisponible. */
@@ -38,6 +38,10 @@ data class EtatAccueil(
     val heureLecture: Long = 0,          // dernière lecture réussie (0 = jamais)
     val erreur: String? = null,          // dernière lecture ratée
     val actualisation: Boolean = false,  // lecture en cours
+    val derniereMesure: Instant? = null, // la mesure la plus récente des 3 cuves
+    val echelleMin: Double = ECHELLE_MIN_DEFAUT,   // échelle commune des cadrans
+    val echelleMax: Double = ECHELLE_MAX_DEFAUT,
+    val prereglages: List<Prereglage> = emptyList(),
 )
 
 /** Le détail d'une cuve. */
@@ -72,6 +76,11 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         afficherCache()
+    }
+
+    /** L'écran revient au premier plan : réglages relus, puis lecture (cache de l'historique s'il est frais). */
+    fun reprendre() {
+        afficherCache()
         actualiser(forcer = false)
     }
 
@@ -80,7 +89,9 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
     /** Montre tout de suite ce qui est gardé sur le téléphone. */
     private fun afficherCache() {
         val r = depot.reglages()
-        val etats = depot.etats()
+        val feeds = depot.feeds()
+        val etats = depot.etats(feeds)
+        val derniere = (1..NB_CUVES).mapNotNull { LectureJson.date(feeds["cuve$it"]?.date) }.maxOrNull()
         _accueil.update {
             it.copy(
                 compteRegle = r.complets,
@@ -89,6 +100,10 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
                 },
                 heureLecture = depot.heureLecture(),
                 erreur = depot.erreurLecture(),
+                derniereMesure = derniere,
+                echelleMin = r.echelleMin,
+                echelleMax = r.echelleMax,
+                prereglages = depot.prereglages(),
             )
         }
     }
