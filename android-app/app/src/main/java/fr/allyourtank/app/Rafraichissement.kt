@@ -13,7 +13,7 @@ import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 
 /**
- * Tâche de fond : lit Adafruit IO, garde le résultat et redessine le widget.
+ * Tâche de fond : lit Adafruit IO (par le Depot), garde le résultat et redessine le widget.
  * Android la lance environ toutes les 15 minutes (le minimum qu'il autorise),
  * et tout de suite quand on touche le widget.
  * Vérifie aussi les alertes (notifications).
@@ -22,19 +22,12 @@ class RafraichirWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, par
 
     override fun doWork(): Result {
         val ctx = applicationContext
-        val r = Reglages.lire(ctx)
-        if (!r.complets) {
-            Cache.enregistrerErreur(ctx, "Ouvrez l'appli pour la régler")
-        } else {
-            try {
-                val feeds = AdafruitIO.lireFeeds(r.utilisateur, r.cle)
-                Cache.enregistrer(ctx, feeds)
-                Alertes.verifier(ctx, feeds)
-            } catch (e: ErreurLecture) {
-                Cache.enregistrerErreur(ctx, e.message ?: "Erreur")
-            } catch (e: Exception) {
-                Cache.enregistrerErreur(ctx, "Lecture impossible")
-            }
+        try {
+            // Lit Adafruit IO, garde le résultat et vérifie les alertes ;
+            // en cas d'échec, le message est gardé pour l'affichage.
+            Depot(ctx).lire()
+        } catch (e: ErreurLecture) {
+            // déjà noté dans le cache par le Dépôt
         }
         Dessin.mettreAJourTous(ctx)
         return Result.success()

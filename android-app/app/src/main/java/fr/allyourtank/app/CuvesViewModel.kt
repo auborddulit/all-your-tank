@@ -1,0 +1,172 @@
+package fr.allyourtank.app
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/*
+ * Le ViewModel de l'appli : il garde ce que montrent les écrans et survit
+ * aux rotations de l'écran. Les écrans le lisent (StateFlow) et lui
+ * demandent des actions (actualiser, ouvrir une cuve, envoyer une consigne).
+ * Il ne parle qu'au Depot.
+ *
+ * (Étape 2 de la refonte : il existe, mais les écrans XML ne l'utilisent
+ * pas encore.)
+ */
+
+/** La courbe d'une cuve : en chargement, prête, ou indisponible. */
+sealed interface Courbe {
+    data object Chargement : Courbe
+    data class Prete(val historique: Historique) : Courbe
+    data class Indisponible(val message: String) : Courbe
+}
+
+/** Une carte de l'accueil. n = numéro de la cuve (1, 2 ou 3). */
+data class CarteCuve(val n: Int, val nom: String, val etat: EtatCuve, val courbe: Courbe)
+
+/** L'écran d'accueil. Les cartes sont déjà dans l'ordre d'affichage (alertes en tête). */
+data class EtatAccueil(
+    val compteRegle: Boolean = false,
+    val cartes: List<CarteCuve> = emptyList(),
+    val heureLecture: Long = 0,          // dernière lecture réussie (0 = jamais)
+    val erreur: String? = null,          // dernière lecture ratée
+    val actualisation: Boolean = false,  // lecture en cours
+)
+
+/** Le détail d'une cuve. */
+data class EtatDetail(
+    val n: Int = 1,
+    val periode: Periode = Periode.H24,
+    val courbe: Courbe = Courbe.Chargement,
+)
+
+/** Où en est l'envoi d'une consigne. */
+sealed interface Envoi {
+    data object Repos : Envoi
+    data object EnCours : Envoi
+    data object Reussi : Envoi
+    data class Echec(val message: String) : Envoi
+}
+
+class CuvesViewModel(app: Application) : AndroidViewModel(app) {
+    private val depot = Depot(app)
+
+    private val _accueil = MutableStateFlow(EtatAccueil())
+    val accueil: StateFlow<EtatAccueil> = _accueil.asStateFlow()
+
+    private val _detail = MutableStateFlow(EtatDetail())
+    val detail: StateFlow<EtatDetail> = _detail.asStateFlow()
+
+    private val _envoi = MutableStateFlow<Envoi>(Envoi.Repos)
+    val envoi: StateFlow<Envoi> = _envoi.asStateFlow()
+
+    /** Les courbes 24 h de l'accueil, par numéro de cuve. */
+    private val courbes = mutableMapOf<Int, Courbe>()
+
+    init {
+        afficherCache()
+        actualiser(forcer = false)
+    }
+
+    // ---------------------------------------------------------------- accueil
+
+    /** Montre tout de suite ce qui est gardé sur le téléphone. */
+    private fun afficherCache() {
+        val r = depot.reglages()
+        val etats = depot.etats()
+        _accueil.update {
+            it.copy(
+                compteRegle = r.complets,
+                cartes = ordreCartes(etats).map { i ->
+                    CarteCuve(i + 1, r.noms[i], etats[i], courbes[i + 1] ?: Courbe.Chargement)
+                },
+                heureLecture = depot.heureLecture(),
+                erreur = depot.erreurLecture(),
+            )
+        }
+    }
+
+    /**
+     * Relit les dernières valeurs puis les courbes 24 h des 3 cuves.
+     * forcer = true (tirer vers le bas) : ignore le cache de l'historique.
+     */
+    fun actualiser(forcer: Boolean = true) {
+        if (_accueil.value.actualisation) return
+        _accueil.update { it.copy(actualisation = true) }
+        viewModelScope.launch {
+            if (depot.reglages().complets) {
+                try {
+                    withContext(Dispatchers.IO) { depot.lire() }
+                } catch (e: ErreurLecture) {
+                    // le message est dans le cache, afficherCache() le montre
+                }
+            }
+            afficherCache()
+            for (n in 1..NB_CUVES) {
+                courbes[n] = lireCourbe(n, Periode.H24, forcer)
+                afficherCache()
+            }
+            _accueil.update { it.copy(actualisation = false) }
+        }
+    }
+
+    /** L'historique d'une cuve, ou « indisponible » (jamais d'exception). */
+    private suspend fun lireCourbe(n: Int, periode: Periode, forcer: Boolean): Courbe =
+        withContext(Dispatchers.IO) {
+            try {
+                Courbe.Prete(depot.historique(n, periode, forcer))
+            } catch (e: ErreurLecture) {
+                Courbe.Indisponible(e.message ?: "Historique indisponible")
+            } catch (e: Exception) {
+                Courbe.Indisponible("Historique indisponible")
+            }
+        }
+
+    // ---------------------------------------------------------------- détail
+
+    /** Ouvre le détail de la cuve n (1, 2 ou 3), sur 24 h. */
+    fun ouvrirDetail(n: Int) = choisirPeriode(n, Periode.H24)
+
+    /** Change la période du graphique du détail. */
+    fun choisirPeriode(n: Int, periode: Periode) {
+        _detail.value = EtatDetail(n, periode, Courbe.Chargement)
+        viewModelScope.launch {
+            val courbe = lireCourbe(n, periode, forcer = false)
+            // L'utilisateur a pu changer de cuve ou de période entre-temps
+            if (_detail.value.n == n && _detail.value.periode == periode) {
+                _detail.update { it.copy(courbe = courbe) }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- consigne
+
+    /** Envoie la consigne de la cuve n ; le résultat arrive dans « envoi ». */
+    fun envoyerConsigne(n: Int, cible: Double, tolerance: Double) {
+        if (_envoi.value == Envoi.EnCours) return
+        _envoi.value = Envoi.EnCours
+        viewModelScope.launch {
+            _envoi.value = try {
+                withContext(Dispatchers.IO) { depot.envoyerConsigne(n, cible, tolerance) }
+                Envoi.Reussi
+            } catch (e: ErreurLecture) {
+                Envoi.Echec(e.message ?: "Envoi impossible")
+            }
+            afficherCache()
+            // La bande de tolérance du détail doit montrer la nouvelle consigne
+            if (_detail.value.n == n) choisirPeriode(n, _detail.value.periode)
+        }
+    }
+
+    /** L'écran a montré le résultat de l'envoi : on revient au repos. */
+    fun oublierEnvoi() {
+        _envoi.value = Envoi.Repos
+    }
+}

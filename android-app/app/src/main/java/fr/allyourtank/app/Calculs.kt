@@ -1,0 +1,117 @@
+package fr.allyourtank.app
+
+import java.time.Duration
+import java.time.Instant
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+
+/*
+ * Petits calculs utilisés par les écrans, sans rien d'Android :
+ * graduations des courbes, tendance sur 3 h, préréglage correspondant,
+ * angle d'une température sur le cadran, ordre des cartes.
+ * Ils sont testés sur l'ordinateur (voir src/test).
+ */
+
+/** Graduations « arrondies » d'un axe vertical de courbe. */
+object Axe {
+    /** Les pas possibles, en °C : on prend le plus petit qui donne assez peu de graduations. */
+    private val PAS = listOf(0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0)
+
+    /**
+     * Les bornes d'une courbe : de la plus petite à la plus grande valeur,
+     * avec une marge de « marge » °C de chaque côté. null si aucune valeur.
+     */
+    fun bornes(valeurs: List<Double>, marge: Double = 0.5): Pair<Double, Double>? {
+        if (valeurs.isEmpty()) return null
+        return Pair(valeurs.min() - marge, valeurs.max() + marge)
+    }
+
+    /**
+     * Graduations entre mini et maxi : des multiples d'un pas « rond »
+     * (0,5, 1, 2, 5, 10… °C), au plus « nombre » graduations.
+     * Ex. de 18,2 à 22,9 : 20 et 22 (pas de 2) pour 3 graduations au plus,
+     * 19, 20, 21 et 22 (pas de 1) pour 4 au plus.
+     */
+    fun graduations(mini: Double, maxi: Double, nombre: Int = 3): List<Double> {
+        if (maxi <= mini || nombre < 1) return emptyList()
+        for (pas in PAS) {
+            val liste = multiples(mini, maxi, pas)
+            if (liste.size <= nombre) return liste
+        }
+        return multiples(mini, maxi, PAS.last())
+    }
+
+    private fun multiples(mini: Double, maxi: Double, pas: Double): List<Double> {
+        val premier = ceil(mini / pas - 1e-9)
+        val dernier = floor(maxi / pas + 1e-9)
+        if (dernier < premier) return emptyList()
+        return (premier.toLong()..dernier.toLong()).map { it * pas }
+    }
+}
+
+/** Tendance d'une cuve : la température monte-t-elle ou baisse-t-elle depuis 3 h ? */
+object Tendance {
+    private val FENETRE: Duration = Duration.ofMinutes(15)
+    private val RECUL: Duration = Duration.ofHours(3)
+
+    /** En dessous de cet écart (°C), on dit « stable ». */
+    const val SEUIL_STABLE = 0.3
+
+    /**
+     * Écart (°C) entre la moyenne des 15 dernières minutes et celle des
+     * 15 minutes d'il y a 3 h. null s'il manque des mesures dans l'une des deux.
+     */
+    fun ecart(points: List<Point>, maintenant: Instant = Instant.now()): Double? {
+        val recent = moyenne(points, maintenant.minus(FENETRE), maintenant) ?: return null
+        val avant = moyenne(points, maintenant.minus(RECUL).minus(FENETRE), maintenant.minus(RECUL)) ?: return null
+        return recent - avant
+    }
+
+    private fun moyenne(points: List<Point>, debut: Instant, fin: Instant): Double? {
+        val dedans = points.filter { !it.instant.isBefore(debut) && !it.instant.isAfter(fin) }
+        return if (dedans.isEmpty()) null else dedans.map { it.valeur }.average()
+    }
+
+    /** « Stable sur 3 h », « En hausse : +1,4 °C en 3 h », « En baisse : −0,9 °C en 3 h ». */
+    fun texte(ecart: Double): String = when {
+        abs(ecart) < SEUIL_STABLE -> "Stable sur 3 h"
+        ecart > 0 -> "En hausse : ${Format.ecart(ecart)} °C en 3 h"
+        else -> "En baisse : ${Format.ecart(ecart)} °C en 3 h"
+    }
+}
+
+/** Le préréglage dont la cible ET la tolérance sont exactement celles données, s'il existe. */
+fun prereglageCorrespondant(liste: List<Prereglage>, cible: Double?, tolerance: Double?): Prereglage? {
+    if (cible == null || tolerance == null) return null
+    return liste.firstOrNull { abs(it.cible - cible) < 0.01 && abs(it.fourchette - tolerance) < 0.01 }
+}
+
+/**
+ * Le cadran : un arc de 240°, ouvert vers le bas. echelleMin est en bas à
+ * gauche (210°), echelleMax en bas à droite (−30°). Angles en degrés,
+ * comptés comme en maths (0° = à droite, 90° = en haut).
+ */
+object GeometrieCadran {
+    const val ARC = 240.0
+    const val DEBUT = 210.0
+
+    /** Position (de 0 à 1) d'une température sur l'échelle ; en butée hors échelle. */
+    fun fraction(v: Double, mini: Double, maxi: Double): Double =
+        ((v - mini) / (maxi - mini).coerceAtLeast(1.0)).coerceIn(0.0, 1.0)
+
+    /** Angle (degrés) d'une température : 210° à mini, 90° au milieu, −30° à maxi. */
+    fun angle(v: Double, mini: Double, maxi: Double): Double = DEBUT - fraction(v, mini, maxi) * ARC
+}
+
+/** Une cuve demande-t-elle l'attention ? (trop chaude, trop froide ou sonde muette) */
+val EtatCuve.enAlerte: Boolean get() = chaud || froid || ancienne
+
+/**
+ * L'ordre des cartes de l'accueil : d'abord les cuves en alerte, puis les
+ * autres, chaque groupe dans l'ordre 1, 2, 3. Renvoie les indices (0, 1, 2).
+ */
+fun ordreCartes(etats: List<EtatCuve>): List<Int> {
+    val indices = etats.indices.toList()
+    return indices.filter { etats[it].enAlerte } + indices.filter { !etats[it].enAlerte }
+}
