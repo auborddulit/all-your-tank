@@ -138,7 +138,7 @@ fun DetailEcran(
             mini = accueil.echelleMin,
             maxi = accueil.echelleMax,
             taille = DessinCadran.Taille.GRAND,
-            largeur = 250.dp,
+            largeur = 300.dp,   // brief : 250 dp, agrandi à la demande
             fondDerriere = c.fond,
             description = TextesCuves.descriptionCadran(carte.nom, e),
             modifier = Modifier.align(Alignment.CenterHorizontally),

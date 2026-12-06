@@ -31,7 +31,7 @@ object DessinCadran {
 
     /** Les tailles de cadran : épaisseur de l'arc, graduations, valeur au centre. */
     enum class Taille(val epaisseur: Float, val gradueAuDegre: Boolean, val avecValeur: Boolean) {
-        GRAND(5f, true, true),    // détail (250 dp)
+        GRAND(5f, true, true),    // détail (300 dp)
         MOYEN(6f, false, true),   // accueil (124 dp), widget moyen (92 dp)
         PETIT(8f, false, false),  // widget petit et compact (44 à 46 dp)
     }
