@@ -25,6 +25,9 @@ object Apparence {
 
     const val TELEPHONE = "telephone"
 
+    /** Couleur « Neutre » : noir en mode clair, blanc en mode sombre (piste A2). */
+    const val NEUTRE = "neutre"
+
     /** Les couleurs fixes (assez claires sur fond noir, assez foncées sur fond blanc). */
     val COULEURS = listOf(
         Couleur("ambre", "Ambre", 0xFFE8A33B.toInt(), 0xFFB87800.toInt()),
@@ -81,6 +84,7 @@ object Apparence {
 
     /** La teinte de la couleur principale pour un mode donné. */
     fun teinte(ctx: Context, id: String, nuit: Boolean): Int {
+        if (id == NEUTRE) return if (nuit) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
         if (id == TELEPHONE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             return ctx.getColor(
                 if (nuit) android.R.color.system_accent1_200 else android.R.color.system_accent1_600,

@@ -56,6 +56,22 @@ android {
         jvmTarget = "17"
     }
 
+    // Jetpack Compose : l'interface est décrite en Kotlin au lieu de fichiers XML.
+    // Le compilateur Compose 1.5.14 est celui qui va avec Kotlin 1.9.24
+    // (voir https://developer.android.com/jetpack/androidx/releases/compose-kotlin).
+    buildFeatures {
+        compose = true
+    }
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.14"
+    }
+    packaging {
+        resources {
+            // Fichiers de licence en double dans certaines bibliothèques
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+
     lint {
         // Les vérifications du Play Store ne concernent pas une appli installée à la main
         checkReleaseBuilds = false
@@ -65,4 +81,16 @@ android {
 
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+
+    // Compose. La « BOM » fixe d'un coup des versions compatibles entre elles :
+    // 2024.06.00 (Compose 1.6.8, Material 3 1.2.1) est la dernière qui se
+    // contente de compileSdk 34 et qui marche avec Kotlin 1.9.24.
+    val compose = platform("androidx.compose:compose-bom:2024.06.00")
+    implementation(compose)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")   // aperçus (@Preview) dans Android Studio
+    implementation("androidx.activity:activity-compose:1.9.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
 }
