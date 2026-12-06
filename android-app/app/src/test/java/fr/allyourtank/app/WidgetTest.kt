@@ -16,6 +16,14 @@ class WidgetTest {
         assertEquals(TaillesWidget.Mode.COMPACT, TaillesWidget.mode(340f, 50f))
         assertEquals(TaillesWidget.Mode.PETIT, TaillesWidget.mode(160f, 100f))
         assertEquals(TaillesWidget.Mode.MOYEN, TaillesWidget.mode(280f, 140f))
+        assertEquals(TaillesWidget.Mode.LARGE, TaillesWidget.mode(280f, 95f))
+    }
+
+    @Test
+    fun grandsCadransQuandLeWidgetEstLargeEtPeuHaut() {
+        // 280 × 95 dp (widget de 4 colonnes sur 1,5 ligne) : cadrans de 75 dp
+        assertEquals(75f, TaillesWidget.cadran(TaillesWidget.Mode.LARGE, 280f, 95f)!!, 0.01f)
+        assertTrue(TaillesWidget.TYPES.size <= 16)
     }
 
     @Test

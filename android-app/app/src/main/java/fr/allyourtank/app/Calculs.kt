@@ -148,7 +148,7 @@ object ReglageConsigne {
 }
 
 /**
- * Les 3 dispositions du widget et la taille de ses cadrans (en dp).
+ * Les 4 dispositions du widget et la taille de ses cadrans (en dp).
  *
  * Glance prépare le widget pour quelques tailles types (TYPES) et montre la
  * plus grande qui tient dans la place réelle : un widget de 300 × 120 dp
@@ -156,7 +156,7 @@ object ReglageConsigne {
  * type, qui est toujours plus petite que la place réelle : rien ne déborde.
  */
 object TaillesWidget {
-    enum class Mode { PETIT, COMPACT, MOYEN }
+    enum class Mode { PETIT, COMPACT, LARGE, MOYEN }
 
     /** Une taille type (dp). */
     data class Type(val largeur: Float, val hauteur: Float)
@@ -168,17 +168,28 @@ object TaillesWidget {
     /** En dessous, le cadran est trop petit pour se lire : on ne le montre pas. */
     const val CADRAN_MINI = 20f
 
-    /** Les tailles types : 4 × 1 (compact), 2 × 2 (petit), 4 × 2 et plus (moyen). */
+    /**
+     * Les tailles types (Glance en accepte 16 au plus) : 4 × 1 (compact),
+     * 2 × 2 (petit), large et peu haut (large, plusieurs hauteurs pour que
+     * les cadrans grandissent avec le widget), 4 × 2 et plus (moyen).
+     */
     val TYPES = listOf(
-        Type(110f, 50f), Type(180f, 50f), Type(280f, 50f), Type(340f, 50f),
+        Type(110f, 50f), Type(200f, 50f), Type(300f, 50f),
         Type(110f, 100f), Type(160f, 100f), Type(180f, 150f),
-        Type(200f, 100f), Type(280f, 140f), Type(320f, 170f),
+        Type(200f, 70f), Type(280f, 70f), Type(340f, 70f),
+        Type(200f, 85f), Type(280f, 85f), Type(340f, 85f),
+        Type(280f, 95f), Type(340f, 95f),
+        Type(200f, 110f), Type(300f, 150f),
     )
 
-    /** La disposition selon la place : bas → compact, étroit → petit, sinon moyen. */
+    /**
+     * La disposition selon la place : très bas → compact, étroit → petit,
+     * large et peu haut → large (grand cadran, nom dessous), sinon moyen.
+     */
     fun mode(largeur: Float, hauteur: Float): Mode = when {
-        hauteur < 90f -> Mode.COMPACT
+        hauteur < 65f -> Mode.COMPACT
         largeur < 200f -> Mode.PETIT
+        hauteur < 110f -> Mode.LARGE
         else -> Mode.MOYEN
     }
 
@@ -195,6 +206,8 @@ object TaillesWidget {
             Mode.PETIT -> minOf(46f, colonne - 4f, (haut - 34f) / DessinCadranRatio.RATIO)
             // à côté : nom (12 sp) et température (17 sp), il leur faut ~48 dp
             Mode.COMPACT -> minOf(44f, colonne - 48f, haut / DessinCadranRatio.RATIO)
+            // dessous le nom (11 sp) ; la valeur est au centre du cadran
+            Mode.LARGE -> minOf(92f, colonne - 4f, (haut - 16f) / DessinCadranRatio.RATIO)
             // au-dessus le nom (13 sp), dessous la consigne (13 sp)
             Mode.MOYEN -> minOf(92f, colonne - 6f, (haut - 40f) / DessinCadranRatio.RATIO)
         }

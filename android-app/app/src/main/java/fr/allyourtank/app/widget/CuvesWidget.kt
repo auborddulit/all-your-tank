@@ -58,9 +58,10 @@ import kotlin.math.roundToInt
  * Le widget de l'écran d'accueil, écrit avec Jetpack Glance : les 3 cuves
  * côte à côte, dans l'ordre 1, 2, 3, chacune avec son cadran.
  *
- * Trois dispositions selon la place (voir TaillesWidget) :
+ * Quatre dispositions selon la place (voir TaillesWidget) :
  *  - petit (2 × 2) : petit cadran, dessous la température et le nom ;
  *  - compact (4 × 1) : petit cadran, à côté le nom et la température ;
+ *  - large et peu haut : grand cadran avec la valeur, le nom dessous ;
  *  - moyen (4 × 2 et plus) : le nom, le cadran avec la valeur, puis
  *    « 19 ±1 » ou « ▲ CHAUD +1,4 ».
  * Une cuve en alerte se repère à son aiguille et à ses textes rouges (bleus
@@ -117,6 +118,7 @@ private fun Contenu(d: DonneesWidget) {
                 when (mode) {
                     TaillesWidget.Mode.PETIT -> CuvePetite(d, i, cadran)
                     TaillesWidget.Mode.COMPACT -> CuveCompacte(d, i, cadran)
+                    TaillesWidget.Mode.LARGE -> CuveLarge(d, i, cadran)
                     TaillesWidget.Mode.MOYEN -> CuveMoyenne(d, i, cadran)
                 }
             }
@@ -148,6 +150,20 @@ private fun CuveCompacte(d: DonneesWidget, i: Int, cadran: Float?) {
             Texte(d.noms[i], d, Ton.ATTENUE, 12, centre = false)
             Texte(TextesCuves.widgetTemp(e), d, TextesCuves.widgetTon(e), 17, gras = true, centre = false)
         }
+    }
+}
+
+/** Large et peu haut : le plus grand cadran possible, avec la valeur au centre, puis le nom (11 sp). */
+@Composable
+private fun CuveLarge(d: DonneesWidget, i: Int, cadran: Float?) {
+    val e = d.etats[i]
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (cadran != null) {
+            CadranWidget(d, i, cadran, DessinCadran.Taille.MOYEN)
+        } else {
+            Texte(TextesCuves.widgetTemp(e), d, TextesCuves.widgetTon(e), 17, gras = true)
+        }
+        Texte(d.noms[i], d, Ton.ATTENUE, 11)
     }
 }
 
