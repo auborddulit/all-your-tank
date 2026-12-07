@@ -34,6 +34,7 @@ import fr.allyourtank.app.Format
 import fr.allyourtank.app.Historique
 import fr.allyourtank.app.Periode
 import fr.allyourtank.app.Prereglage
+import fr.allyourtank.app.ReglageConsigne
 import fr.allyourtank.app.TextesCuves
 import java.time.Duration
 import java.time.Instant
@@ -119,12 +120,14 @@ private fun Trace(
     val fin = maintenant.toInstant()
     val points = h.temperatures.filter { !it.instant.isBefore(debut) }
     val paliers = Bande.paliers(h.cibles, h.tolerances, debut, fin, etat.cible, etat.fourchette)
+    // Pas de bande ni de ligne de cible quand la cuve n'était pas surveillée
+    val bandes = paliers.filter { !ReglageConsigne.sansSurveillance(it.tolerance) }
     // Au-delà de cet écart entre deux mesures, la courbe s'interrompt (boîtier coupé)
     val trou = maxOf(Duration.ofMinutes(30), Duration.ofMinutes(3L * periode.resolution))
 
     // Échelle verticale propre à la cuve, bande de tolérance comprise
     val valeurs = points.map { it.valeur } +
-        paliers.flatMap { listOf(it.cible - it.tolerance, it.cible + it.tolerance) }
+        bandes.flatMap { listOf(it.cible - it.tolerance, it.cible + it.tolerance) }
     val (bas, hautY) = Axe.bornes(valeurs) ?: Pair(0.0, 1.0)
     val graduations = Axe.graduations(bas, hautY, nbGraduations)
 
@@ -164,7 +167,7 @@ private fun Trace(
         }
 
         // Bande de tolérance et ligne de cible
-        paliers.forEach { p ->
+        bandes.forEach { p ->
             val x1 = x(p.debut)
             val x2 = x(p.fin)
             drawRect(
@@ -180,7 +183,9 @@ private fun Trace(
             var finEtiquette = Float.NEGATIVE_INFINITY
             paliers.filter { it.debut.isAfter(debut) }.forEach { p ->
                 val xc = x(p.debut)
-                drawLine(c.accent, Offset(xc, dessus - 4.dp.toPx()), Offset(xc, dessous), 1.dp.toPx(), pathEffect = pointilles)
+                // Passage en « non surveillée » : repère gris plutôt que couleur d'accent
+                val couleurRepere = if (ReglageConsigne.sansSurveillance(p.tolerance)) c.attenue else c.accent
+                drawLine(couleurRepere, Offset(xc, dessus - 4.dp.toPx()), Offset(xc, dessous), 1.dp.toPx(), pathEffect = pointilles)
                 val t = mesureur.measure(TextesCuves.etiquetteChangement(p, periode, changements), styleRepere)
                 val w = t.size.width.toFloat()
                 // À droite du repère, ou à sa gauche s'il est trop près du bord

@@ -150,7 +150,8 @@ object DessinCadran {
         }
 
         // 2. L'arc de tolérance
-        if (Calque.TOLERANCE in calques && e.cible != null && e.fourchette != null) {
+        // (pas d'arc pour une cuve non surveillée : tolérance grande ouverte)
+        if (Calque.TOLERANCE in calques && e.cible != null && e.fourchette != null && e.surveillee) {
             trait.strokeWidth = taille.epaisseur
             val debut = angleEcran(e.cible - e.fourchette)
             val fin = angleEcran(e.cible + e.fourchette)

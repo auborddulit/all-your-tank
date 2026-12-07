@@ -61,6 +61,7 @@ import fr.allyourtank.app.Point
 import fr.allyourtank.app.Prereglages
 import fr.allyourtank.app.TextesCuves
 import fr.allyourtank.app.prereglageCorrespondant
+import fr.allyourtank.app.surveillee
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
@@ -262,6 +263,7 @@ private fun CarteConsigne(
             Text(
                 when {
                     e.cible == null -> "Non réglée"
+                    !e.surveillee -> "Non surveillée"
                     e.fourchette == null -> "${Format.court(e.cible)} °C"
                     else -> "${Format.court(e.cible)} °C ±${Format.court(e.fourchette)}"
                 },

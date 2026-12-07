@@ -67,4 +67,13 @@ class WidgetTest {
         assertEquals(Ton.ATTENUE, TextesCuves.widgetTon(etat(20.4, minutes = 25)))
         assertEquals(Ton.ATTENUE, TextesCuves.widgetTon(etat(null)))
     }
+
+    @Test
+    fun cuveNonSurveillee() {
+        val e = etat(4.2, cible = 2.0, tol = ReglageConsigne.SANS_SURVEILLANCE)
+        assertEquals(Ligne("non surveillée", Ton.ATTENUE), TextesCuves.widgetLigne(e))
+        assertEquals(Ligne("Non surveillée", Ton.ATTENUE), TextesCuves.etatCuve(e))
+        assertEquals("Cible 2", TextesCuves.consigne(e, emptyList()))
+        assertEquals("Vide : 4,2 °C, non surveillée", TextesCuves.descriptionCadran("Vide", e))
+    }
 }
