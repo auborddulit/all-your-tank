@@ -64,6 +64,7 @@ object TextesCuves {
     /** La ligne d'état d'une carte : « ✓ Dans la cible · +0,3 », « ▲ Trop chaud · +1,4 »… */
     fun etatCuve(e: EtatCuve): Ligne = when {
         e.temp == null -> Ligne("Pas encore de mesure", Ton.ATTENUE)
+        !e.surveillee -> Ligne("Non surveillée", Ton.ATTENUE)
         e.ancienne -> Ligne("Sonde muette depuis ${Format.duree(e.minutes!!)}", Ton.ATTENUE)
         e.cible == null || e.fourchette == null -> Ligne("Cible non réglée", Ton.ATTENUE)
         e.chaud -> Ligne("▲ Trop chaud · ${Format.ecart(e.temp - e.cible)}", Ton.ALERTE)
@@ -75,6 +76,8 @@ object TextesCuves {
     fun consigne(e: EtatCuve, prereglages: List<Prereglage>): String {
         val cible = e.cible ?: return ""
         val tol = e.fourchette ?: return "Cible ${Format.court(cible)}"
+        // Non surveillée : la ligne d'état le dit déjà, pas de « ±99 »
+        if (!e.surveillee) return "Cible ${Format.court(cible)}"
         val texte = "Cible ${Format.court(cible)} ±${Format.court(tol)}"
         val p = prereglageCorrespondant(prereglages, cible, tol) ?: return texte
         return "$texte · ${p.nom}"
@@ -84,13 +87,14 @@ object TextesCuves {
     fun descriptionCadran(nom: String, e: EtatCuve): String {
         if (e.temp == null) return "$nom : pas de mesure"
         val etat = when {
+            !e.surveillee -> "non surveillée"
             e.ancienne -> "mesure d'il y a ${Format.duree(e.minutes!!)}"
             e.chaud -> "trop chaud"
             e.froid -> "trop froid"
             e.cible == null || e.fourchette == null -> "cible non réglée"
             else -> "dans la cible"
         }
-        val tolerance = if (e.cible != null && e.fourchette != null) {
+        val tolerance = if (e.cible != null && e.fourchette != null && e.surveillee) {
             ", tolérance ${Format.court(e.cible - e.fourchette)} à ${Format.court(e.cible + e.fourchette)} °C"
         } else ""
         return "$nom : ${Format.temp(e.temp)} °C, $etat$tolerance"
@@ -144,8 +148,11 @@ object TextesCuves {
             Periode.J7 -> "${JOUR_COURT.format(t)} ${t.hour} h"
             Periode.J30 -> JOUR_MOIS.format(t)
         }
-        val quoi = prereglageCorrespondant(prereglages, p.cible, p.tolerance)?.nom
-            ?: "${Format.court(p.cible)} ±${Format.court(p.tolerance)}"
+        val quoi = when {
+            ReglageConsigne.sansSurveillance(p.tolerance) -> "Non surveillée"
+            else -> prereglageCorrespondant(prereglages, p.cible, p.tolerance)?.nom
+                ?: "${Format.court(p.cible)} ±${Format.court(p.tolerance)}"
+        }
         return "$quand · $quoi"
     }
 
@@ -165,6 +172,7 @@ object TextesCuves {
     /** La ligne sous le cadran du widget moyen : « 19 ±1 », « ▲ CHAUD +1,4 », « il y a 25 min »… */
     fun widgetLigne(e: EtatCuve): Ligne = when {
         e.temp == null -> Ligne("pas de mesure", Ton.ATTENUE)
+        !e.surveillee -> Ligne("non surveillée", Ton.ATTENUE)
         e.ancienne -> Ligne("il y a ${Format.duree(e.minutes!!)}", Ton.ATTENUE)
         e.cible == null || e.fourchette == null -> Ligne("cible non réglée", Ton.ATTENUE)
         e.chaud -> Ligne("▲ CHAUD ${Format.ecart(e.temp - e.cible)}", Ton.ALERTE)

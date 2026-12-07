@@ -64,6 +64,7 @@ import fr.allyourtank.app.Format
 import fr.allyourtank.app.ReglageConsigne
 import fr.allyourtank.app.TextesCuves
 import fr.allyourtank.app.prereglageCorrespondant
+import fr.allyourtank.app.surveillee
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
@@ -130,7 +131,9 @@ fun ConsigneFeuille(
         ) {
             // Titre
             Text("Consigne ${TextesCuves.deNom(carte.nom)}", style = MaterialTheme.typography.titleLarge)
-            val actuelle = if (e.cible != null && e.fourchette != null) {
+            val actuelle = if (e.cible != null && !e.surveillee) {
+                "actuellement non surveillée"
+            } else if (e.cible != null && e.fourchette != null) {
                 "actuellement ${Format.court(e.cible)} °C ±${Format.court(e.fourchette)}"
             } else "consigne non réglée"
             Text("Cuve ${carte.n} · $actuelle", style = MaterialTheme.typography.bodyMedium, color = c.attenue)
@@ -185,7 +188,8 @@ fun ConsigneFeuille(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            RegleGraduee(cible, tolerance, mini, maxi, onValeur = { cible = it })
+            // Non surveillée : pas de zone de tolérance sur la règle
+            RegleGraduee(cible, if (surveillee) tolerance else 0.0, mini, maxi, onValeur = { cible = it })
 
             // Surveiller ou non (cuve vide…) : « non » envoie une tolérance grande ouverte
             Spacer(Modifier.height(16.dp))
