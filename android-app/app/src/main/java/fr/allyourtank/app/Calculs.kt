@@ -104,8 +104,14 @@ object GeometrieCadran {
     fun angle(v: Double, mini: Double, maxi: Double): Double = DEBUT - fraction(v, mini, maxi) * ARC
 }
 
-/** Une cuve demande-t-elle l'attention ? (trop chaude, trop froide ou sonde muette) */
-val EtatCuve.enAlerte: Boolean get() = chaud || froid || ancienne
+/** La cuve est-elle surveillée ? Non si sa tolérance est grande ouverte (cuve vide…). */
+val EtatCuve.surveillee: Boolean get() = !ReglageConsigne.sansSurveillance(fourchette)
+
+/**
+ * Une cuve demande-t-elle l'attention ? (trop chaude, trop froide, ou sonde
+ * muette d'une cuve surveillée)
+ */
+val EtatCuve.enAlerte: Boolean get() = chaud || froid || (ancienne && surveillee)
 
 /**
  * L'ordre des cartes de l'accueil : d'abord les cuves en alerte, puis les
@@ -131,9 +137,29 @@ object ReglageConsigne {
         return (Math.round(v / PAS) * PAS).coerceIn(bas, maxOf(bas, haut))
     }
 
-    /** Les tolérances proposées, plus l'actuelle si elle n'y est pas (ex. ±20 pour « Vide »). */
+    /**
+     * Tolérance envoyée pour ne plus surveiller une cuve (cuve vide…) : si
+     * grande que la température n'en sort jamais. Le boîtier, l'appli et le
+     * widget n'alertent alors plus ni chaud ni froid.
+     */
+    const val SANS_SURVEILLANCE = 99.0
+
+    /**
+     * À partir de cette tolérance, la cuve est considérée comme non surveillée
+     * (aussi l'ancien préréglage « Vide » à ±20).
+     */
+    const val SEUIL_SANS_SURVEILLANCE = 20.0
+
+    /** Une tolérance qui veut dire « ne pas surveiller » ? */
+    fun sansSurveillance(tolerance: Double?): Boolean =
+        tolerance != null && tolerance >= SEUIL_SANS_SURVEILLANCE - 0.01
+
+    /**
+     * Les tolérances proposées en boutons, plus l'actuelle si elle n'y est pas
+     * (ex. ±1,5). Pas les très grandes : l'interrupteur « Surveiller » s'en charge.
+     */
     fun tolerances(actuelle: Double?): List<Double> =
-        if (actuelle == null || TOLERANCES.any { abs(it - actuelle) < 0.01 }) TOLERANCES
+        if (actuelle == null || sansSurveillance(actuelle) || TOLERANCES.any { abs(it - actuelle) < 0.01 }) TOLERANCES
         else (TOLERANCES + actuelle).sorted()
 
     /** La cible proposée à l'ouverture : l'actuelle, sinon la température mesurée, sinon 19 °C. */
