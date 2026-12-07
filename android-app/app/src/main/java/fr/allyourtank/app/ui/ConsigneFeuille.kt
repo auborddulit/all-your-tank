@@ -31,6 +31,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -92,6 +94,11 @@ fun ConsigneFeuille(
     // Les valeurs choisies (gardées si l'écran tourne)
     var cible by rememberSaveable(carte.n) { mutableDoubleStateOf(ReglageConsigne.cibleDeDepart(e, mini, maxi)) }
     var tolerance by rememberSaveable(carte.n) { mutableDoubleStateOf(e.fourchette ?: 1.0) }
+    // La tolérance à reprendre si l'on réactive la surveillance
+    var toleranceSurveillee by rememberSaveable(carte.n) {
+        mutableDoubleStateOf(e.fourchette?.takeIf { !ReglageConsigne.sansSurveillance(it) } ?: 1.0)
+    }
+    val surveillee = !ReglageConsigne.sansSurveillance(tolerance)
     var demandeNom by remember { mutableStateOf(false) }
 
     val change = e.cible == null || e.fourchette == null ||
@@ -180,8 +187,37 @@ fun ConsigneFeuille(
             Spacer(Modifier.height(8.dp))
             RegleGraduee(cible, tolerance, mini, maxi, onValeur = { cible = it })
 
-            // Tolérance
+            // Surveiller ou non (cuve vide…) : « non » envoie une tolérance grande ouverte
             Spacer(Modifier.height(16.dp))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Surveiller cette cuve", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = surveillee,
+                    onCheckedChange = { oui ->
+                        if (oui) {
+                            tolerance = toleranceSurveillee
+                        } else {
+                            toleranceSurveillee = tolerance
+                            tolerance = ReglageConsigne.SANS_SURVEILLANCE
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = c.surAccent,
+                        checkedTrackColor = c.accent,
+                        uncheckedThumbColor = c.attenue,
+                        uncheckedTrackColor = c.fond,
+                        uncheckedBorderColor = c.attenue,
+                    ),
+                )
+            }
+
+            // Tolérance
+            Spacer(Modifier.height(8.dp))
             Text("Tolérance", style = MaterialTheme.typography.bodyMedium, color = c.attenue)
             Spacer(Modifier.height(6.dp))
             val options = ReglageConsigne.tolerances(e.fourchette)
@@ -190,6 +226,7 @@ fun ConsigneFeuille(
                     SegmentedButton(
                         selected = abs(t - tolerance) < 0.01,
                         onClick = { tolerance = t },
+                        enabled = surveillee,
                         shape = SegmentedButtonDefaults.itemShape(i, options.size),
                         colors = SegmentedButtonDefaults.colors(
                             activeContainerColor = c.piste,
@@ -198,6 +235,9 @@ fun ConsigneFeuille(
                             inactiveContainerColor = c.fond,
                             inactiveContentColor = c.encre,
                             inactiveBorderColor = c.attenue,
+                            disabledInactiveContainerColor = c.fond,
+                            disabledInactiveContentColor = c.attenue,
+                            disabledInactiveBorderColor = c.grille,
                         ),
                         icon = {},   // pas de coche : la place est comptée
                     ) {
@@ -209,7 +249,10 @@ fun ConsigneFeuille(
             // Résumé des seuils d'alerte
             Spacer(Modifier.height(16.dp))
             Text(
-                buildAnnotatedString {
+                if (!surveillee) buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Pas d'alerte de température") }
+                    append(" pour cette cuve : ni sur le téléphone, ni sur le boîtier, ni par e-mail.")
+                } else buildAnnotatedString {
                     append("Alerte en dessous de ")
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("${Format.court(cible - tolerance)} °C") }
                     append(" et au-dessus de ")

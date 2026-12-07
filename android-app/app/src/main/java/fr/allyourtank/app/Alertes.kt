@@ -12,7 +12,8 @@ import android.content.Intent
  *
  *  - cuve hors fourchette (trop chaude / trop froide) ;
  *  - sonde en erreur : UNE cuve n'a plus de mesure depuis plus de 10 min
- *    (le boîtier n'envoie rien pour une sonde débranchée) ;
+ *    (le boîtier n'envoie rien pour une sonde débranchée), sauf si la cuve
+ *    n'est pas surveillée (tolérance grande ouverte : cuve vide…) ;
  *  - boîtier silencieux : AUCUNE cuve n'a de mesure depuis plus de 10 min.
  *
  * Une notification par problème, avec le son, la vibration et le pop-up réglés
@@ -56,7 +57,8 @@ object Alertes {
         cuves.forEachIndexed { i, e ->
             val nom = r.noms[i]
             val type = when {
-                e.ancienne -> Type.SONDE
+                // Cuve non surveillée (tolérance grande ouverte) : sonde débranchée permise
+                e.ancienne -> if (e.surveillee) Type.SONDE else null
                 e.chaud -> Type.CHAUD
                 e.froid -> Type.FROID
                 else -> null

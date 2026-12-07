@@ -18,7 +18,8 @@ l'aiguille la température. Pas d'aiguille s'il n'y a pas eu de mesure depuis pl
 **Le détail d'une cuve** (touchez une carte) : un grand cadran, la courbe sur 6 h, 24 h,
 7 jours ou 30 jours avec la bande de tolérance et les changements de consigne, la
 tendance sur 3 h, et la carte **Consigne**. **Modifier** ouvre une feuille : règle
-graduée pour la cible (pas de 0,5 °C), boutons de tolérance, **préréglages** (« Ale :
+graduée pour la cible (pas de 0,5 °C), boutons de tolérance, interrupteur **Surveiller
+cette cuve** (à décocher pour une cuve vide), **préréglages** (« Ale :
 19 °C ±1 »…) et **Envoyer au boîtier**. Rien ne part tant qu'on n'a pas touché ce
 bouton ; le boîtier reçoit la consigne quelques secondes plus tard.
 
@@ -61,8 +62,12 @@ vibration, pop-up) :
 
 Tant que le problème dure, un rappel arrive toutes les heures. Quand tout redevient
 normal, la notification s'efface d'elle-même. Touchez-la pour ouvrir l'appli sur la cuve
-concernée. Pour une cuve vide, un préréglage « Vide » avec une très grande tolérance
-évite les alertes. Au premier lancement, Android (13 et plus) demande l'autorisation
+concernée. Pour une cuve vide, décochez **Surveiller cette cuve** dans la feuille de
+consigne, puis **Envoyer au boîtier** : la tolérance est grande ouverte (±99), plus
+aucune alerte de température (téléphone, écran du boîtier, e-mails), et plus de
+notification si sa sonde est débranchée (le boîtier, lui, signale encore « SONDE » dans
+son e-mail). Pour reprendre la surveillance, recochez la case ou choisissez un
+préréglage, puis envoyez. Au premier lancement, Android (13 et plus) demande l'autorisation
 d'afficher des notifications : répondez **Autoriser**. Le son et le pop-up se règlent
 dans les paramètres du téléphone : Applications → All your tank → Notifications →
 « Alertes des cuves ».

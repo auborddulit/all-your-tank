@@ -1,6 +1,7 @@
 package fr.allyourtank.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Tests de la feuille « Consigne » : aimantation, tolérances, préréglages, titre. */
@@ -24,7 +25,9 @@ class ConsigneTest {
         assertEquals(listOf(0.5, 1.0, 2.0, 3.0), ReglageConsigne.tolerances(1.0))
         assertEquals(listOf(0.5, 1.0, 2.0, 3.0), ReglageConsigne.tolerances(null))
         assertEquals(listOf(0.5, 1.0, 1.5, 2.0, 3.0), ReglageConsigne.tolerances(1.5))
-        assertEquals(listOf(0.5, 1.0, 2.0, 3.0, 20.0), ReglageConsigne.tolerances(20.0))
+        // ±20 et plus : « ne pas surveiller », pas de bouton de tolérance
+        assertEquals(listOf(0.5, 1.0, 2.0, 3.0), ReglageConsigne.tolerances(20.0))
+        assertEquals(listOf(0.5, 1.0, 2.0, 3.0, 5.0), ReglageConsigne.tolerances(5.0))
     }
 
     @Test
@@ -53,5 +56,19 @@ class ConsigneTest {
         assertEquals("de l'hydromel", TextesCuves.deNom("hydromel"))
         assertEquals("de Blonde", TextesCuves.deNom("Blonde"))
         assertEquals("de Cuve 1", TextesCuves.deNom("Cuve 1"))
+    }
+
+    @Test
+    fun cuveNonSurveillee() {
+        assertTrue(EtatCuve(4.0, 2.0, ReglageConsigne.SANS_SURVEILLANCE, 2).surveillee.not())
+        assertTrue(EtatCuve(4.0, 2.0, 20.0, 2).surveillee.not())   // ancien préréglage « Vide »
+        assertTrue(EtatCuve(4.0, 2.0, 1.0, 2).surveillee)
+        assertTrue(EtatCuve(4.0, null, null, 2).surveillee)        // consigne non réglée
+        // Grande ouverte : jamais trop chaud ni trop froid
+        val e = EtatCuve(30.0, 2.0, ReglageConsigne.SANS_SURVEILLANCE, 2)
+        assertTrue(!e.chaud && !e.froid)
+        // Sonde muette d'une cuve non surveillée : pas en tête de l'accueil
+        assertTrue(!EtatCuve(4.0, 2.0, ReglageConsigne.SANS_SURVEILLANCE, 30).enAlerte)
+        assertTrue(EtatCuve(4.0, 2.0, 1.0, 30).enAlerte)
     }
 }
