@@ -154,12 +154,20 @@ chiffres.
 | `TankWidgetProvider.kt`, `ReglageWidgetActivity.kt` | Récepteur du widget et écran d'ajout (noms gardés pour les widgets déjà posés) |
 | `Rafraichissement.kt` | Lecture régulière en tâche de fond (WorkManager) |
 | `Alertes.kt` | Notifications : hors tolérance, sonde en erreur, boîtier silencieux |
-| `src/test/` | Tests sur l'ordinateur (`gradle testReleaseUnitTest`) |
+| `src/test/` | Tests sur l'ordinateur (`./gradlew testReleaseUnitTest`) |
 
-Fabrication : `.github/workflows/appli-android.yml` (tests, puis appli). La version
+Fabrication : `.github/workflows/appli-android.yml` (tests, puis appli). Elle se lance
+à chaque fusion dans `main` (avec une Release) et à chaque demande de fusion qui touche
+l'appli : l'APK de la demande est alors dans l'onglet **Actions**, rubrique
+**Artifacts**, pour l'essayer avant de fusionner. Il porte la même signature que la
+vraie appli et s'installe donc par-dessus, en gardant les réglages.
+
+Outils : Android Gradle Plugin 8.13, Kotlin 2.3 (avec le plugin Compose), compilé avec
+Android 36, Gradle 8.14.3 fixé par le wrapper (`./gradlew`, rien à installer). La version
 publiée est réduite par **R8** (code inutilisé retiré, noms raccourcis) ; la table des
 noms (`mapping.txt`) est gardée avec chaque fabrication pour relire une trace de
-plantage. Pour fabriquer à la main avec Android Studio, ouvrez le dossier `android-app/`.
+plantage. Pour fabriquer à la main : `./gradlew assembleRelease` dans `android-app/`,
+ou ouvrez ce dossier avec Android Studio.
 
 **Clé de signature.** Elle n'est pas dans le code : elle est gardée dans les secrets
 GitHub du dépôt (**Settings > Secrets and variables > Actions**) :
