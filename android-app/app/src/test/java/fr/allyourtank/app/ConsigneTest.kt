@@ -6,6 +6,10 @@ import org.junit.Test
 
 /** Tests de la feuille « Consigne » : aimantation, tolérances, préréglages, titre. */
 class ConsigneTest {
+    init {
+        MotsDeTest.installer()
+    }
+
 
     @Test
     fun aimantationAuDemiDegre() {

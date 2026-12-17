@@ -4,6 +4,8 @@
 
 <h1 align="center">All your tank are belong to us</h1>
 
+<p align="center"><i>Toutes tes cuves nous appartiennent.</i></p>
+
 <p align="center">
   <b>Surveillance de température pour cuves de brasserie</b><br>
   Arduino Nano ESP32 · sondes DS18B20 · écran OLED · tableau de bord Adafruit IO
@@ -71,10 +73,12 @@ Pour aller plus loin (autre écran, écran de démarrage, nombre de cuves diffé
 
 ## Appli Android
 
-Une appli pour suivre et régler les 3 cuves depuis le téléphone : cadrans, préréglages
-(« Garde à froid »…), notifications d'alerte, mode clair et sombre, et un widget pour
-l'écran d'accueil. Voir
-[android-app/README.md](android-app/README.md).
+Une appli pour suivre et régler les 3 cuves depuis le téléphone, sans Google : cadrans,
+préréglages (« Garde à froid »…), notifications d'alerte, thème clair ou sombre et couleur
+d'accent au choix, en français et en anglais, et un widget pour l'écran d'accueil avec une
+couleur par cuve. Elle suit le kit graphisme commun
+([kit-graphisme-app](https://github.com/auborddulit/kit-graphisme-app), en sous-module).
+Voir [android-app/README.md](android-app/README.md).
 
 ## Organisation du dépôt
 
@@ -87,6 +91,7 @@ all-your-tank/
 │   └── ecran_demarrage.h        Écran de démarrage animé (l'œil)
 ├── outils/scan-sondes/          Petit programme pour trouver l'adresse des sondes
 ├── android-app/                 Appli Android (avec son widget)
+├── kit-graphisme-app/           Kit graphisme commun (sous-module Git) utilisé par l'appli
 ├── docs/                        Toute la documentation
 │   ├── materiel.md              Liste du matériel
 │   ├── cablage.md               Câblage pas à pas
@@ -95,7 +100,8 @@ all-your-tank/
 │   ├── reseau-ipv6.md           Box 4G qui ne donne que de l'IPv6
 │   ├── personnaliser.md         Adapter le projet
 │   ├── depannage.md             Quand ça ne marche pas
-│   └── ameliorations.md         Idées et améliorations prévues
+│   ├── ameliorations.md         Idées et améliorations prévues
+│   └── maquettes/               Maquettes validées de l'appli Android
 └── logos/                       Le logo en PNG et SVG
 ```
 

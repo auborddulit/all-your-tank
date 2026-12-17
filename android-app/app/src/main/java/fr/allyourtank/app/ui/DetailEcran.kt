@@ -1,5 +1,12 @@
 package fr.allyourtank.app.ui
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.res.stringResource
+import fr.allyourtank.app.R
+import io.github.auborddulit.kit.EnTeteSecondaire
+import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.kit.Selecteur
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,18 +25,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,8 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -101,36 +99,17 @@ fun DetailEcran(
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(rememberScrollState()),
     ) {
-        // Barre du haut : retour, nom, relevé, badge d'alerte
-        Row(
-            Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onRetour, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = c.encre)
-            }
-            Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(
-                    carte.nom,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = c.encre,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.semantics { heading() },
-                )
-                val releve = carte.dateMesure?.let {
-                    " · relevé il y a ${TextesCuves.age(Duration.between(it, maintenant))}"
-                } ?: ""
-                Text(
-                    "Cuve ${carte.n}$releve",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = c.attenue,
-                    maxLines = 1,
-                )
-            }
-            Badge(e)
-        }
+        // En-tête du kit sur une ligne : retour, nom, badge d'alerte ; dessous, le relevé
+        EnTeteSecondaire(carte.nom, onRetour, Modifier.padding(end = 12.dp)) { Badge(e) }
+        val numero = stringResource(R.string.cuve_numero, carte.n)
+        Text(
+            carte.dateMesure?.let { stringResource(R.string.detail_releve, numero, TextesCuves.age(Duration.between(it, maintenant))) }
+                ?: numero,
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.attenue,
+            maxLines = 1,
+            modifier = Modifier.padding(start = 56.dp, end = 20.dp).offset(y = (-10).dp),
+        )
 
         // Grand cadran et, si alerte, l'écart à la tolérance
         Spacer(Modifier.height(8.dp))
@@ -156,37 +135,22 @@ fun DetailEcran(
 
         // Choix de la période
         Spacer(Modifier.height(16.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            val periodes = Periode.entries
-            periodes.forEachIndexed { i, p ->
-                SegmentedButton(
-                    selected = detail.periode == p,
-                    onClick = { onPeriode(p) },
-                    shape = SegmentedButtonDefaults.itemShape(i, periodes.size),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = c.piste,
-                        activeContentColor = c.encre,
-                        activeBorderColor = c.attenue,
-                        inactiveContainerColor = c.fond,
-                        inactiveContentColor = c.encre,
-                        inactiveBorderColor = c.attenue,
-                    ),
-                    modifier = Modifier.height(40.dp),
-                ) {
-                    Text(p.libelle, maxLines = 1)
-                }
-            }
-        }
+        Selecteur(
+            Periode.entries.map { it to it.libelle },
+            detail.periode,
+            onPeriode,
+            Modifier.padding(horizontal = 16.dp),
+        )
 
         // Graphique
         Spacer(Modifier.height(12.dp))
         Box(
             Modifier
-                .padding(horizontal = 12.dp)
+                .padding(horizontal = 16.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(c.carte)
-                .padding(horizontal = 12.dp, vertical = 16.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 10.dp),
         ) {
             CourbeCuve(
                 nom = carte.nom,
@@ -213,8 +177,8 @@ private fun Badge(e: EtatCuve) {
     val c = couleurs()
     val (texte, fond) = when {
         e.ancienne || e.temp == null -> return
-        e.chaud -> "▲ CHAUD" to c.alerte
-        e.froid -> "▼ FROID" to c.froid
+        e.chaud -> stringResource(R.string.badge_chaud) to c.alerte
+        e.froid -> stringResource(R.string.badge_froid) to c.froid
         else -> return
     }
     Text(
@@ -245,16 +209,17 @@ private fun CarteConsigne(
         ?.let { TextesCuves.depuis(it, maintenant) } ?: ""
     Row(
         Modifier
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(c.carte)
-            .padding(20.dp),
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                if (nomPrereglage != null) "Consigne · $nomPrereglage" else "Consigne",
+                if (nomPrereglage != null) stringResource(R.string.consigne_prereglage, nomPrereglage)
+                else stringResource(R.string.consigne),
                 fontSize = 13.sp,
                 color = c.attenue,
                 maxLines = 1,
@@ -262,10 +227,10 @@ private fun CarteConsigne(
             )
             Text(
                 when {
-                    e.cible == null -> "Non réglée"
-                    !e.surveillee -> "Non surveillée"
-                    e.fourchette == null -> "${Format.court(e.cible)} °C"
-                    else -> "${Format.court(e.cible)} °C ±${Format.court(e.fourchette)}"
+                    e.cible == null -> stringResource(R.string.consigne_non_reglee)
+                    !e.surveillee -> stringResource(R.string.cuve_non_surveillee)
+                    e.fourchette == null -> stringResource(R.string.valeur_degres, Format.court(e.cible))
+                    else -> stringResource(R.string.valeur_degres_tolerance, Format.court(e.cible), Format.court(e.fourchette))
                 },
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                 color = c.encre,
@@ -276,11 +241,12 @@ private fun CarteConsigne(
         Button(
             onClick = onModifier,
             modifier = Modifier.height(48.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.surAccent),
         ) {
-            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(KitIcones.Crayon, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(if (e.cible == null) "Régler" else "Modifier")
+            Text(stringResource(if (e.cible == null) R.string.regler else R.string.modifier), fontSize = 15.sp)
         }
     }
 }

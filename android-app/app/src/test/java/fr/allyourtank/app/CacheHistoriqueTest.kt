@@ -12,6 +12,10 @@ import java.time.Instant
 
 /** Tests du cache de l'historique (fichiers JSON). */
 class CacheHistoriqueTest {
+    init {
+        MotsDeTest.installer()
+    }
+
     @get:Rule
     val dossier = TemporaryFolder()
 

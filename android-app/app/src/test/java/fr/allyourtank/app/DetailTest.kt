@@ -9,6 +9,10 @@ import java.time.ZonedDateTime
 
 /** Tests des textes et repères de l'écran de détail. */
 class DetailTest {
+    init {
+        MotsDeTest.installer()
+    }
+
     private val paris = ZoneId.of("Europe/Paris")
     // lundi 23 novembre 2026, 13 h 40 à Paris
     private val maintenant = Instant.parse("2026-11-23T12:40:00Z")

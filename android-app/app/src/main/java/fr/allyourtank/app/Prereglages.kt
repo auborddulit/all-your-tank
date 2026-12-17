@@ -6,19 +6,24 @@ import org.json.JSONObject
 
 /** Un préréglage : une cible et une fourchette prêtes à appliquer à une cuve. */
 data class Prereglage(val nom: String, val cible: Double, val fourchette: Double) {
-    val texte: String get() = "${Format.court(cible)} °C ±${Format.court(fourchette)}"
+    val texte: String get() = Mots.t(R.string.valeur_degres_tolerance, Format.court(cible), Format.court(fourchette))
 }
 
 /** La liste des préréglages, gardée sur le téléphone et modifiable dans les réglages. */
 object Prereglages {
     private const val FICHIER = "prereglages"
 
-    val PAR_DEFAUT = listOf(
-        Prereglage("Garde à froid", 2.0, 1.0),
-        Prereglage("Ale", 19.0, 1.0),
-        Prereglage("Repos diacétyle", 21.0, 1.0),
-        Prereglage("Lager", 11.0, 1.0),
-    )
+    /**
+     * Les préréglages proposés tant que l'utilisateur n'a pas enregistré sa
+     * liste, avec leurs noms dans la langue de l'appli.
+     */
+    val PAR_DEFAUT: List<Prereglage>
+        get() = listOf(
+            Prereglage(Mots.t(R.string.prereglage_garde), 2.0, 1.0),
+            Prereglage(Mots.t(R.string.prereglage_ale), 19.0, 1.0),
+            Prereglage(Mots.t(R.string.prereglage_diacetyle), 21.0, 1.0),
+            Prereglage(Mots.t(R.string.prereglage_lager), 11.0, 1.0),
+        )
 
     fun lire(ctx: Context): List<Prereglage> {
         val texte = ctx.getSharedPreferences(FICHIER, Context.MODE_PRIVATE).getString("liste", null)

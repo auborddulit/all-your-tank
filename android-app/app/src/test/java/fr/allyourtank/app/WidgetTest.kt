@@ -7,6 +7,10 @@ import org.junit.Test
 
 /** Tailles et textes du widget. */
 class WidgetTest {
+    init {
+        MotsDeTest.installer()
+    }
+
 
     private fun etat(temp: Double?, cible: Double? = 19.0, tol: Double? = 1.0, minutes: Long? = 2) =
         EtatCuve(temp = temp, cible = cible, fourchette = tol, minutes = minutes)

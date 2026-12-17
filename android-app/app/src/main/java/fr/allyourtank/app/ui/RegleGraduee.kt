@@ -25,6 +25,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import fr.allyourtank.app.Format
+import fr.allyourtank.app.Mots
+import fr.allyourtank.app.R
 import fr.allyourtank.app.ReglageConsigne
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -67,8 +69,8 @@ fun RegleGraduee(
             .fillMaxWidth()
             .height(HAUTEUR)
             .semantics {
-                contentDescription = "Règle de la cible, à faire glisser"
-                stateDescription = "${Format.court(valeur)} °C"
+                contentDescription = Mots.t(R.string.regle_description)
+                stateDescription = Mots.t(R.string.valeur_degres, Format.court(valeur))
             }
             .pointerInput(mini, maxi) {
                 val pxParDegre = CRAN.toPx() / ReglageConsigne.PAS.toFloat()

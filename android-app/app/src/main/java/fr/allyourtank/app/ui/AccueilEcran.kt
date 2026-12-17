@@ -22,15 +22,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,9 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.allyourtank.app.CarteCuve
@@ -56,15 +54,18 @@ import fr.allyourtank.app.EtatCuve
 import fr.allyourtank.app.Historique
 import fr.allyourtank.app.Point
 import fr.allyourtank.app.Prereglages
+import fr.allyourtank.app.R
 import fr.allyourtank.app.Tendance
 import fr.allyourtank.app.TextesCuves
 import fr.allyourtank.app.Ton
+import io.github.auborddulit.kit.EnTeteAccueil
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
 
 /*
- * L'accueil : les 3 cuves sur un seul écran, celles en alerte en tête.
+ * L'accueil : l'en-tête du kit (icône et nom de l'appli, ⚙), puis
+ * les 3 cuves sur un seul écran, celles en alerte en tête.
  * Chaque carte : cadran, état, consigne, tendance, puis la courbe 24 h.
  * Tirer vers le bas relit Adafruit IO. Toucher une carte ouvre la cuve.
  */
@@ -97,14 +98,8 @@ fun AccueilEcran(
         }
     }
 
-    // Tirer vers le bas pour actualiser
+    // Tirer vers le bas pour actualiser : le rond tourne tant que la lecture dure
     val tirer = rememberPullToRefreshState()
-    if (tirer.isRefreshing) {
-        LaunchedEffect(true) { onActualiser() }
-    }
-    LaunchedEffect(etat.actualisation) {
-        if (!etat.actualisation) tirer.endRefresh()
-    }
 
     Column(
         Modifier
@@ -112,21 +107,13 @@ fun AccueilEcran(
             .background(c.fond)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        // En-tête : titre et bouton Réglages
-        Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "Brasserie",
-                style = MaterialTheme.typography.headlineLarge,
-                color = c.encre,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onReglages, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Réglages", tint = c.encre)
-            }
-        }
+        // En-tête du kit : l'icône et le nom de l'appli, la ⚙ des réglages
+        EnTeteAccueil(
+            icone = painterResource(R.drawable.ic_oeil),
+            debutNom = stringResource(R.string.nom_debut),
+            finNom = stringResource(R.string.nom_fin),
+            onReglages = onReglages,
+        )
 
         // Ligne d'état du boîtier
         val ligne = TextesCuves.ligneEtat(
@@ -144,7 +131,21 @@ fun AccueilEcran(
 
         // Les cartes
         // clipToBounds : le rond « tirer pour actualiser » reste caché sous la ligne d'état
-        Box(Modifier.fillMaxSize().clipToBounds().nestedScroll(tirer.nestedScrollConnection)) {
+        PullToRefreshBox(
+            isRefreshing = etat.actualisation,
+            onRefresh = onActualiser,
+            modifier = Modifier.fillMaxSize().clipToBounds(),
+            state = tirer,
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = tirer,
+                    isRefreshing = etat.actualisation,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = c.carte,
+                    color = c.encre,
+                )
+            },
+        ) {
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp),
@@ -154,12 +155,6 @@ fun AccueilEcran(
                     CarteAccueil(carte, etat, onClick = { onOuvrirCuve(carte.n) })
                 }
             }
-            PullToRefreshContainer(
-                state = tirer,
-                modifier = Modifier.align(Alignment.TopCenter),
-                containerColor = c.carte,
-                contentColor = c.encre,
-            )
         }
     }
 }
@@ -174,7 +169,7 @@ private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, onClick: () -> 
         e.froid && !e.ancienne -> c.carteFroid to c.froid
         else -> c.carte to Color.Transparent
     }
-    val forme = RoundedCornerShape(28.dp)
+    val forme = RoundedCornerShape(16.dp)
     val etatCuve = TextesCuves.etatCuve(e)
     val tendance = (carte.courbe as? Courbe.Prete)
         ?.let { Tendance.ecart(it.historique.temperatures) }
@@ -186,8 +181,8 @@ private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, onClick: () -> 
             .clip(forme)
             .background(fond)
             .border(2.dp, bordure, forme)
-            .clickable(onClickLabel = "Ouvrir ${carte.nom}", onClick = onClick)
-            .padding(16.dp),
+            .clickable(onClickLabel = stringResource(R.string.accueil_ouvrir, carte.nom), onClick = onClick)
+            .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cadran(
@@ -211,10 +206,11 @@ private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, onClick: () -> 
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     // « Cuve 2 » à côté du nom, sauf si le nom est déjà « Cuve 2 »
-                    if (carte.nom != "Cuve ${carte.n}") {
+                    val numero = stringResource(R.string.cuve_numero, carte.n)
+                    if (carte.nom != numero) {
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "Cuve ${carte.n}",
+                            numero,
                             style = MaterialTheme.typography.bodyMedium,
                             color = c.attenue,
                             maxLines = 1,
@@ -229,7 +225,7 @@ private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, onClick: () -> 
                         color = couleurTon(etatCuve.ton),
                         fontWeight = when (etatCuve.ton) {
                             Ton.ALERTE, Ton.FROID -> FontWeight.Bold
-                            Ton.NORMAL -> FontWeight.SemiBold
+                            Ton.NORMAL -> FontWeight.Medium
                             Ton.ATTENUE -> FontWeight.Normal
                         },
                         maxLines = 1,
@@ -252,7 +248,7 @@ private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, onClick: () -> 
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         HorizontalDivider(thickness = 1.dp, color = c.grille)
         Spacer(Modifier.height(8.dp))
         CourbeCuve(carte.nom, carte.courbe, e, fond)

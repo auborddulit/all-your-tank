@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes en français (tutoiement). L'anglais, langue par défaut, est dans values/strings.xml.
+     Les textes communs (Réglages, Thème, Couleur d'accent…) viennent du kit graphisme (kit_…). -->
+<resources>
+    <string name="code_langue" translatable="false">fr</string>
+    <string name="signature">Toutes tes cuves nous appartiennent.</string>
+
+    <string name="widget_name">Cuves de la brasserie</string>
+    <string name="widget_description">Température des 3 cuves, avec leur cadran. Touche une cuve pour ouvrir l\'appli.</string>
+
+    <!-- Durées et heures -->
+    <string name="duree_secondes">%d s</string>
+    <string name="duree_minutes">%d min</string>
+    <string name="duree_heures">%d h</string>
+    <string name="duree_jours">%d jours</string>
+    <string name="heure_ronde">%d h</string>
+    <string name="heure_minutes">%1$d h %2$02d</string>
+    <string name="jour_heure">%1$s %2$s</string>
+    <string name="quand_quoi">%1$s · %2$s</string>
+    <string name="depuis_matin">Depuis %s ce matin</string>
+    <string name="depuis_apres_midi">Depuis %s cet après-midi</string>
+    <string name="depuis_soir">Depuis %s ce soir</string>
+    <string name="depuis_hier">Depuis hier, %s</string>
+    <string name="depuis_jour">Depuis %1$s, %2$s</string>
+    <string name="depuis_date">Depuis le %s</string>
+    <string name="periode_6h">6 h</string>
+    <string name="periode_24h">24 h</string>
+    <string name="periode_7j">7 jours</string>
+    <string name="periode_30j">30 jours</string>
+
+    <!-- Valeurs -->
+    <string name="valeur_degres">%s °C</string>
+    <string name="valeur_tolerance">%1$s ±%2$s</string>
+    <string name="valeur_degres_tolerance">%1$s °C ±%2$s</string>
+    <string name="tolerance_option">±%s</string>
+    <string name="cuve_numero">Cuve %d</string>
+
+    <!-- Ligne d'état sous le titre de l'accueil -->
+    <string name="etat_sans_compte">Touche Réglages pour entrer ton compte Adafruit IO</string>
+    <string name="etat_hors_ligne">Hors ligne · dernières valeurs de %s</string>
+    <string name="etat_boitier_muet">Le boîtier n\'envoie plus rien depuis %s</string>
+    <string name="etat_attente">En attente des premières mesures</string>
+    <string name="etat_en_ligne">Boîtier en ligne · relevé il y a %s</string>
+
+    <!-- Une carte de cuve -->
+    <string name="cuve_pas_de_mesure">Pas encore de mesure</string>
+    <string name="cuve_non_surveillee">Non surveillée</string>
+    <string name="cuve_sonde_muette">Sonde muette depuis %s</string>
+    <string name="cuve_cible_non_reglee">Cible non réglée</string>
+    <string name="cuve_trop_chaud">▲ Trop chaud · %s</string>
+    <string name="cuve_trop_froid">▼ Trop froid · %s</string>
+    <string name="cuve_dans_la_cible">✓ Dans la cible · %s</string>
+    <string name="cible_seule">Cible %s</string>
+    <string name="cible_tolerance">Cible %1$s ±%2$s</string>
+    <string name="cible_prereglage">%1$s · %2$s</string>
+    <string name="tendance_stable">Stable sur 3 h</string>
+    <string name="tendance_hausse">En hausse : %s °C en 3 h</string>
+    <string name="tendance_baisse">En baisse : %s °C en 3 h</string>
+    <string name="trop_chaud">Trop chaud</string>
+    <string name="trop_froid">Trop froid</string>
+    <string name="accueil_ouvrir">Ouvrir %s</string>
+
+    <!-- Cadran, pour les lecteurs d'écran -->
+    <string name="cadran_pas_de_mesure">%s : pas de mesure</string>
+    <string name="cadran_non_surveillee">non surveillée</string>
+    <string name="cadran_mesure_ancienne">mesure d\'il y a %s</string>
+    <string name="cadran_trop_chaud">trop chaud</string>
+    <string name="cadran_trop_froid">trop froid</string>
+    <string name="cadran_cible_non_reglee">cible non réglée</string>
+    <string name="cadran_dans_la_cible">dans la cible</string>
+    <string name="cadran_tolerance">, tolérance %1$s à %2$s °C</string>
+    <string name="cadran_description">%1$s : %2$s °C, %3$s%4$s</string>
+
+    <!-- Courbes -->
+    <string name="historique_indisponible">Historique indisponible</string>
+    <string name="courbe_pas_de_mesure">Pas de mesure sur %s</string>
+    <string name="courbe_description_vide">Courbe %1$s de %2$s : pas de mesure</string>
+    <string name="courbe_description">Courbe %1$s de %2$s : de %3$s à %4$s °C</string>
+
+    <!-- Détail d'une cuve -->
+    <string name="detail_releve">%1$s · relevé il y a %2$s</string>
+    <string name="detail_au_dessus">%1$s °C au-dessus de la tolérance (%2$s)</string>
+    <string name="detail_en_dessous">%1$s °C en dessous de la tolérance (%2$s)</string>
+    <string name="badge_chaud">▲ CHAUD</string>
+    <string name="badge_froid">▼ FROID</string>
+    <string name="consigne">Consigne</string>
+    <string name="consigne_prereglage">Consigne · %s</string>
+    <string name="consigne_non_reglee">Non réglée</string>
+    <string name="modifier">Modifier</string>
+    <string name="regler">Régler</string>
+    <string name="consigne_envoyee">Consigne envoyée</string>
+
+    <!-- Feuille Consigne -->
+    <string name="de_nom">de %s</string>
+    <string name="de_nom_elide">de l\'%s</string>
+    <string name="consigne_titre">Consigne %s</string>
+    <string name="consigne_actuelle">actuellement %1$s °C ±%2$s</string>
+    <string name="consigne_actuelle_non_surveillee">actuellement non surveillée</string>
+    <string name="consigne_pas_reglee">consigne non réglée</string>
+    <string name="consigne_sous_titre">%1$s · %2$s</string>
+    <string name="prereglage_puce">%1$s · %2$s ±%3$s</string>
+    <string name="enregistrer_prereglage">+ Enregistrer</string>
+    <string name="baisser_cible">Baisser la cible</string>
+    <string name="monter_cible">Monter la cible</string>
+    <string name="consigne_avant_pas">avant : %1$s °C · pas de %2$s °C</string>
+    <string name="consigne_pas">pas de %s °C</string>
+    <string name="regle_description">Règle de la cible, à faire glisser</string>
+    <string name="surveiller">Surveiller cette cuve</string>
+    <string name="tolerance">Tolérance</string>
+    <string name="resume_alertes">Alerte en dessous de %1$s et au-dessus de %2$s.</string>
+    <string name="resume_sans_alerte">%1$s pour cette cuve : ni sur le téléphone, ni sur le boîtier, ni par e-mail.</string>
+    <string name="resume_sans_alerte_gras">Pas d\'alerte de température</string>
+    <string name="envoi_erreur">⚠ %s</string>
+    <string name="envoyer">Envoyer au boîtier</string>
+    <string name="envoi_en_cours">Envoi…</string>
+    <string name="note_envoi">Le boîtier reçoit la consigne quelques secondes après l\'envoi.</string>
+    <string name="nouveau_prereglage">Nouveau préréglage</string>
+    <string name="nom">Nom</string>
+    <string name="enregistrer">Enregistrer</string>
+
+    <!-- Préréglages proposés au départ -->
+    <string name="prereglage_garde">Garde à froid</string>
+    <string name="prereglage_ale">Ale</string>
+    <string name="prereglage_diacetyle">Repos diacétyle</string>
+    <string name="prereglage_lager">Lager</string>
+
+    <!-- Réglages -->
+    <string name="section_compte">Compte Adafruit IO</string>
+    <string name="aide_compte">Sur io.adafruit.com, icône de clé jaune : ton nom d\'utilisateur (Username) et ta clé (Active Key, commence par aio_).</string>
+    <string name="champ_utilisateur">Nom d\'utilisateur</string>
+    <string name="champ_cle">Clé (aio_…)</string>
+    <string name="afficher">Afficher</string>
+    <string name="masquer">Masquer</string>
+    <string name="section_noms">Noms des cuves</string>
+    <string name="section_echelle">Échelle des cadrans</string>
+    <string name="champ_min">Min (°C)</string>
+    <string name="champ_max">Max (°C)</string>
+    <string name="aide_echelle">Commune aux 3 cuves, dans l\'appli et le widget. Au moins 5 °C d\'écart.</string>
+    <string name="section_prereglages">Préréglages</string>
+    <string name="aide_prereglages">Nom, température cible (°C) et tolérance (± °C).</string>
+    <string name="champ_degres">°C</string>
+    <string name="champ_plus_moins">±</string>
+    <string name="supprimer_nom">Supprimer %s</string>
+    <string name="ajouter_prereglage">Ajouter un préréglage</string>
+    <string name="enregistrer_tester">Enregistrer et tester</string>
+    <string name="connexion_en_cours">Connexion…</string>
+    <string name="aide_enregistrer">Enregistre le compte, les noms, l\'échelle et les préréglages, puis vérifie la connexion.</string>
+    <string name="section_widget">Widget</string>
+    <string name="aide_widget">Pour l\'ajouter : appui long sur l\'écran d\'accueil, Widgets, puis All Your Tank. Chaque widget a son propre fond et ses couleurs.</string>
+    <string name="pied_version">All Your Tank %s · MIT</string>
+    <string name="reglages_enregistre_sans_compte">Enregistré. Indique ton nom d\'utilisateur et ta clé Adafruit IO.</string>
+    <string name="reglages_connexion">Connexion à Adafruit IO…</string>
+    <string name="reglages_aucun_feed">Connexion réussie, mais aucun feed cuve1, cuve2 ou cuve3 sur ce compte.</string>
+    <plurals name="reglages_reussi">
+        <item quantity="one">✓ Enregistré, connexion réussie (%d cuve trouvée).</item>
+        <item quantity="other">✓ Enregistré, connexion réussie (%d cuves trouvées).</item>
+    </plurals>
+    <plurals name="prereglages_ignores">
+        <item quantity="one">⚠ %d préréglage incomplet ignoré.</item>
+        <item quantity="other">⚠ %d préréglages incomplets ignorés.</item>
+    </plurals>
+    <string name="echelle_vide">indique un minimum et un maximum</string>
+    <string name="echelle_limites">elle doit rester entre %1$s et %2$s °C</string>
+    <string name="echelle_ecart">il faut au moins %s °C entre le minimum et le maximum</string>
+    <string name="echelle_non_modifiee">⚠ Échelle des cadrans non modifiée : %s.</string>
+
+    <!-- À propos -->
+    <string name="envoi_adafruit">io.adafruit.com · avec ton nom d\'utilisateur et ta clé, pour lire les températures et leur historique, et envoyer la consigne au boîtier. Toutes les 15 min en tâche de fond, et quand l\'appli est ouverte.</string>
+    <string name="non_officielle">Appli non officielle, sans lien avec Adafruit.</string>
+    <string name="credit_police">Police Outfit · SIL Open Font License</string>
+    <string name="aucun_changement">Aucun changement noté.</string>
+
+    <!-- Erreurs -->
+    <string name="erreur_pas_de_compte">Ouvre l\'appli pour la régler</string>
+    <string name="erreur_compte_d_abord">Entre d\'abord ton compte dans les réglages</string>
+    <string name="erreur_lecture">Lecture impossible</string>
+    <string name="erreur_envoi">Envoi impossible</string>
+    <string name="erreur_compte_introuvable">Compte Adafruit IO introuvable</string>
+    <string name="erreur_feed_introuvable">Feed %s introuvable sur Adafruit IO</string>
+    <string name="erreur_pas_de_connexion">Pas de connexion internet</string>
+    <string name="erreur_identifiants">Nom d\'utilisateur ou clé Adafruit IO incorrects</string>
+    <string name="erreur_trop_de_demandes">Trop de demandes, réessaie dans une minute</string>
+    <string name="erreur_trop_d_envois">Trop d\'envois, réessaie dans une minute</string>
+    <string name="erreur_code">Adafruit IO a répondu : erreur %d</string>
+
+    <!-- Notifications -->
+    <string name="canal_alertes">Alertes des cuves</string>
+    <string name="canal_alertes_description">Cuve hors tolérance, sonde en erreur, boîtier silencieux</string>
+    <string name="alerte_boitier">Le boîtier n\'envoie plus rien</string>
+    <string name="alerte_boitier_rappel">Le boîtier n\'envoie toujours rien</string>
+    <string name="alerte_boitier_detail">Aucune mesure depuis %s. Courant ou WiFi coupé ?</string>
+    <string name="alerte_sonde">%s : la sonde ne mesure plus</string>
+    <string name="alerte_sonde_rappel">%s : la sonde ne mesure toujours plus</string>
+    <string name="alerte_sonde_detail">Dernière mesure il y a %s. Les autres cuves vont bien : vérifie le câble de cette sonde.</string>
+    <string name="alerte_chaude">%1$s trop chaude : %2$s °C</string>
+    <string name="alerte_chaude_rappel">%1$s toujours trop chaude : %2$s °C</string>
+    <string name="alerte_froide">%1$s trop froide : %2$s °C</string>
+    <string name="alerte_froide_rappel">%1$s toujours trop froide : %2$s °C</string>
+    <string name="alerte_hors_tolerance">Cible %1$s ± %2$s °C. Touche pour ouvrir la cuve.</string>
+    <string name="alerte_hors_tolerance_rappel">Hors tolérance depuis %1$s · cible %2$s ± %3$s °C.</string>
+
+    <!-- Widget -->
+    <string name="widget_pas_de_mesure">pas de mesure</string>
+    <string name="widget_non_surveillee">non surveillée</string>
+    <string name="widget_il_y_a">il y a %s</string>
+    <string name="widget_cible_non_reglee">cible non réglée</string>
+    <string name="widget_chaud">▲ CHAUD %s</string>
+    <string name="widget_froid">▼ FROID %s</string>
+    <string name="widget_titre">Widget des cuves</string>
+    <string name="widget_cuve">%1$s · %2$s</string>
+    <string name="widget_aide_couleurs">Le widget suit le mode clair ou sombre du téléphone. Le rouge des alertes ne change jamais.</string>
+    <string name="widget_apercu">Aperçu du widget</string>
+    <string name="couleur_perso_titre">Couleur perso · %s</string>
+    <string name="couleur_perso_aide">Choisis une teinte. L\'appli en tire une version foncée pour le thème clair et une version claire pour le thème sombre, toujours lisibles.</string>
+    <string name="teinte">Teinte</string>
+    <string name="theme_clair">Thème clair</string>
+    <string name="theme_sombre">Thème sombre</string>
+    <string name="choisir">Choisir</string>
+    <string name="modifier_couleur_perso">Modifier la couleur perso</string>
+</resources>

@@ -1,12 +1,10 @@
 package fr.allyourtank.app.ui
 
+import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,20 +15,13 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,199 +36,192 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import fr.allyourtank.app.Apparence
 import fr.allyourtank.app.EtatReglages
+import fr.allyourtank.app.Langue
 import fr.allyourtank.app.LignePrereglage
 import fr.allyourtank.app.NB_CUVES
-import fr.allyourtank.app.OptionCouleur
+import fr.allyourtank.app.R
+import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.Aide
+import io.github.auborddulit.kit.BoutonPrincipal
+import io.github.auborddulit.kit.Carte
+import io.github.auborddulit.kit.EnTeteSecondaire
+import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.kit.LigneReglage
+import io.github.auborddulit.kit.ModeTheme
+import io.github.auborddulit.kit.PiedDeVersion
+import io.github.auborddulit.kit.SectionApparence
+import io.github.auborddulit.kit.Selecteur
+import io.github.auborddulit.kit.TitreSection
+import io.github.auborddulit.kit.base.R as KitR
 
 /*
- * Les Réglages : compte Adafruit IO, noms des cuves, échelle des cadrans,
- * préréglages (enregistrés par « Enregistrer et tester »), puis l'apparence
- * (thème, couleur d'accent, fond des nouveaux widgets), appliquée tout de suite.
+ * Les Réglages, en cartes, dans l'ordre du guide du kit :
+ *  1. ceux de l'appli : compte Adafruit IO, noms des cuves, échelle des
+ *     cadrans, préréglages (enregistrés par « Enregistrer et tester »), widget ;
+ *  2. Apparence (thème, couleur d'accent) ; 3. Langue ; 4. L'appli (À propos).
+ * Apparence et langue s'appliquent tout de suite.
  */
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReglagesEcran(
     etat: EtatReglages,
     onRetour: () -> Unit,
     onModifier: ((EtatReglages) -> EtatReglages) -> Unit,
     onEnregistrer: () -> Unit,
-    onTheme: (Apparence.Theme) -> Unit,
-    onCouleur: (String) -> Unit,
-    onFondWidgets: (Apparence.Fond) -> Unit,
+    onMode: (ModeTheme) -> Unit,
+    onAccent: (Accent) -> Unit,
+    onLangue: (Langue) -> Unit,
+    onAPropos: () -> Unit,
 ) {
-    val c = couleurs()
+    val c = Kit.couleurs
     Column(
         Modifier
             .fillMaxSize()
             .background(c.fond)
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .imePadding()
-            .verticalScroll(rememberScrollState()),
+            .imePadding(),
     ) {
-        // Barre du haut
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onRetour, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = c.encre)
-            }
-            Text(
-                "Réglages",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = c.encre,
-                modifier = Modifier.padding(start = 4.dp).semantics { heading() },
-            )
-        }
+        EnTeteSecondaire(stringResource(KitR.string.kit_reglages), onRetour)
 
-        Column(Modifier.padding(horizontal = 20.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+        ) {
             // Compte
-            Titre("Compte Adafruit IO")
-            Aide("Sur io.adafruit.com, icône de clé jaune : nom d'utilisateur (Username) et clé (Active Key, commence par aio_).")
-            Champ(etat.utilisateur, "Nom d'utilisateur") { v -> onModifier { it.copy(utilisateur = v) } }
-            var cleVisible by rememberSaveable { mutableStateOf(false) }
-            Champ(
-                etat.cle,
-                "Clé (aio_…)",
-                masque = !cleVisible,
-                suffixe = {
-                    TextButton(onClick = { cleVisible = !cleVisible }) {
-                        Text(if (cleVisible) "Masquer" else "Afficher", color = c.encre)
-                    }
-                },
-            ) { v -> onModifier { it.copy(cle = v) } }
+            TitreSection(stringResource(R.string.section_compte))
+            Carte(espacement = 16.dp) {
+                Aide(stringResource(R.string.aide_compte))
+                Champ(etat.utilisateur, stringResource(R.string.champ_utilisateur)) { v -> onModifier { it.copy(utilisateur = v) } }
+                var cleVisible by rememberSaveable { mutableStateOf(false) }
+                Champ(
+                    etat.cle,
+                    stringResource(R.string.champ_cle),
+                    masque = !cleVisible,
+                    suffixe = {
+                        TextButton(onClick = { cleVisible = !cleVisible }) {
+                            Text(
+                                stringResource(if (cleVisible) R.string.masquer else R.string.afficher),
+                                color = c.accent,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    },
+                ) { v -> onModifier { it.copy(cle = v) } }
+            }
 
             // Noms des cuves
-            Titre("Noms des cuves")
-            for (i in 0 until NB_CUVES) {
-                Champ(etat.noms[i], "Cuve ${i + 1}") { v ->
-                    onModifier { it.copy(noms = it.noms.toMutableList().also { l -> l[i] = v }) }
+            TitreSection(stringResource(R.string.section_noms))
+            Carte(espacement = 16.dp) {
+                for (i in 0 until NB_CUVES) {
+                    Champ(etat.noms[i], stringResource(R.string.cuve_numero, i + 1)) { v ->
+                        onModifier { it.copy(noms = it.noms.toMutableList().also { l -> l[i] = v }) }
+                    }
                 }
             }
 
             // Échelle des cadrans
-            Titre("Échelle des cadrans")
-            Aide("Commune aux 3 cuves, dans l'appli et le widget. En °C, avec au moins 5 °C d'écart.")
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Champ(etat.echelleMin, "Min (°C)", nombre = true, modifier = Modifier.weight(1f)) { v ->
-                    onModifier { it.copy(echelleMin = v) }
+            TitreSection(stringResource(R.string.section_echelle))
+            Carte(espacement = 14.dp) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Champ(etat.echelleMin, stringResource(R.string.champ_min), nombre = true, modifier = Modifier.weight(1f)) { v ->
+                        onModifier { it.copy(echelleMin = v) }
+                    }
+                    Champ(etat.echelleMax, stringResource(R.string.champ_max), nombre = true, modifier = Modifier.weight(1f)) { v ->
+                        onModifier { it.copy(echelleMax = v) }
+                    }
                 }
-                Champ(etat.echelleMax, "Max (°C)", nombre = true, modifier = Modifier.weight(1f)) { v ->
-                    onModifier { it.copy(echelleMax = v) }
-                }
+                Aide(stringResource(R.string.aide_echelle))
             }
 
             // Préréglages
-            Titre("Préréglages")
-            Aide("Nom, température cible (°C) et tolérance (± °C).")
-            etat.prereglages.forEachIndexed { i, ligne ->
-                LignePrereglageEditeur(
-                    ligne,
-                    onChange = { nouvelle ->
-                        onModifier { it.copy(prereglages = it.prereglages.toMutableList().also { l -> l[i] = nouvelle }) }
-                    },
-                    onSupprimer = {
-                        onModifier { it.copy(prereglages = it.prereglages.toMutableList().also { l -> l.removeAt(i) }) }
-                    },
+            TitreSection(stringResource(R.string.section_prereglages))
+            Carte(espacement = 16.dp) {
+                Aide(stringResource(R.string.aide_prereglages))
+                etat.prereglages.forEachIndexed { i, ligne ->
+                    LignePrereglageEditeur(
+                        ligne,
+                        onChange = { nouvelle ->
+                            onModifier { it.copy(prereglages = it.prereglages.toMutableList().also { l -> l[i] = nouvelle }) }
+                        },
+                        onSupprimer = {
+                            onModifier { it.copy(prereglages = it.prereglages.toMutableList().also { l -> l.removeAt(i) }) }
+                        },
+                    )
+                }
+                TextButton(
+                    onClick = { onModifier { it.copy(prereglages = it.prereglages + LignePrereglage()) } },
+                    modifier = Modifier.height(48.dp),
+                ) {
+                    Icon(KitIcones.Ajouter, contentDescription = null, tint = c.accent, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.size(8.dp))
+                    Text(stringResource(R.string.ajouter_prereglage), color = c.accent, fontWeight = FontWeight.Medium)
+                }
+            }
+
+            // Enregistrer et tester (le seul bouton des réglages : le compte doit être testé)
+            Spacer(Modifier.height(16.dp))
+            BoutonPrincipal(
+                stringResource(if (etat.enCours) R.string.connexion_en_cours else R.string.enregistrer_tester),
+                onClick = onEnregistrer,
+                actif = !etat.enCours,
+            )
+            Aide(stringResource(R.string.aide_enregistrer), Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp))
+            etat.message?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = c.texte, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
+            }
+
+            // Widget
+            TitreSection(stringResource(R.string.section_widget))
+            Carte {
+                Text(stringResource(R.string.aide_widget), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
+            }
+
+            // Apparence : le bloc commun du kit
+            SectionApparence(etat.mode, onMode, etat.accent, onAccent)
+
+            // Langue
+            TitreSection(stringResource(KitR.string.kit_section_langue))
+            Carte {
+                Selecteur(
+                    listOf(
+                        Langue.SYSTEME to stringResource(KitR.string.kit_langue_systeme),
+                        Langue.FRANCAIS to stringResource(R.string.langue_francais),
+                        Langue.ANGLAIS to stringResource(R.string.langue_anglais),
+                    ),
+                    etat.langue,
+                    onLangue,
                 )
             }
-            TextButton(
-                onClick = { onModifier { it.copy(prereglages = it.prereglages + LignePrereglage()) } },
-                modifier = Modifier.height(48.dp),
-            ) {
-                Text("+ Ajouter un préréglage", color = c.encre)
-            }
 
-            // Enregistrer et tester
-            Spacer(Modifier.height(12.dp))
-            Button(
-                onClick = onEnregistrer,
-                enabled = !etat.enCours,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.surAccent),
-            ) {
-                Text(if (etat.enCours) "Connexion…" else "Enregistrer et tester")
+            // L'appli
+            TitreSection(stringResource(KitR.string.kit_section_l_appli))
+            Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                LigneReglage(stringResource(KitR.string.kit_a_propos), onClick = onAPropos)
             }
-            etat.message?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = c.encre, modifier = Modifier.padding(top = 8.dp))
-            }
-
-            Spacer(Modifier.height(12.dp))
-            HorizontalDivider(color = c.grille)
-
-            // Apparence (appliquée tout de suite)
-            Titre("Apparence")
-            Aide("Appliquée tout de suite, sans enregistrer.")
-            SousTitre("Thème")
-            Choix(
-                options = listOf(Apparence.Theme.TELEPHONE to "Téléphone", Apparence.Theme.CLAIR to "Clair", Apparence.Theme.SOMBRE to "Sombre"),
-                choisi = etat.theme,
-                onChoix = onTheme,
-            )
-            SousTitre("Couleur d'accent")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                etat.couleurs.forEach { o -> PuceCouleur(o, o.id == etat.couleur) { onCouleur(o.id) } }
-            }
-            Aide("Pour la tolérance et les boutons. Le rouge et le bleu des alertes ne changent jamais.")
-            SousTitre("Fond des nouveaux widgets")
-            Choix(
-                options = listOf(
-                    Apparence.Fond.OPAQUE to "Opaque",
-                    Apparence.Fond.SEMI to "Semi-transparent",
-                    Apparence.Fond.TRANSPARENT to "Transparent",
-                ),
-                choisi = etat.fondWidgets,
-                onChoix = onFondWidgets,
-            )
-            Aide("Chaque widget peut avoir le sien : appui long sur le widget, puis le crayon.")
-
-            // Aide : ajouter le widget
-            Titre("Ajouter le widget")
-            Aide(
-                "Appui long sur l'écran d'accueil, Widgets, puis All your tank. Touchez une cuve du widget " +
-                    "pour ouvrir l'appli sur cette cuve : l'appli relit aussitôt les températures et met le widget à jour.",
-            )
-            Spacer(Modifier.height(24.dp))
+            PiedDeVersion(stringResource(R.string.pied_version, versionAppli(LocalContext.current)))
         }
     }
 }
 
+/** Le numéro de version de l'appli (« 1.1.57 »). */
+fun versionAppli(ctx: Context): String =
+    runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: ""
+
 // ---------------------------------------------------------------- petits morceaux
 
-@Composable
-private fun Titre(texte: String) {
-    Text(
-        texte,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = couleurs().encre,
-        modifier = Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() },
-    )
-}
-
-@Composable
-private fun SousTitre(texte: String) {
-    Text(texte, style = MaterialTheme.typography.bodyMedium, color = couleurs().encre, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
-}
-
-@Composable
-private fun Aide(texte: String) {
-    Text(texte, style = MaterialTheme.typography.bodySmall, color = couleurs().attenue, modifier = Modifier.padding(bottom = 6.dp))
-}
-
-/** Un champ de saisie aux couleurs du thème. */
+/** Un champ de saisie aux couleurs du kit, sur le fond des écrans. */
 @Composable
 private fun Champ(
     valeur: String,
@@ -248,7 +232,7 @@ private fun Champ(
     suffixe: (@Composable () -> Unit)? = null,
     onChange: (String) -> Unit,
 ) {
-    val c = couleurs()
+    val c = Kit.couleurs
     OutlinedTextField(
         value = valeur,
         onValueChange = onChange,
@@ -261,14 +245,17 @@ private fun Champ(
             else -> KeyboardOptions.Default
         },
         trailingIcon = suffixe,
+        shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = c.encre,
-            unfocusedBorderColor = c.attenue,
-            focusedLabelColor = c.encre,
-            unfocusedLabelColor = c.attenue,
-            cursorColor = c.encre,
+            focusedContainerColor = c.fond,
+            unfocusedContainerColor = c.fond,
+            focusedBorderColor = c.accent,
+            unfocusedBorderColor = c.texteAttenue,
+            focusedLabelColor = c.accent,
+            unfocusedLabelColor = c.texteSecondaire,
+            cursorColor = c.accent,
         ),
-        modifier = modifier.padding(bottom = 8.dp),
+        modifier = modifier,
     )
 }
 
@@ -276,80 +263,38 @@ private fun Champ(
 @Composable
 private fun LignePrereglageEditeur(ligne: LignePrereglage, onChange: (LignePrereglage) -> Unit, onSupprimer: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Champ(ligne.nom, "Nom", modifier = Modifier.weight(2f)) { onChange(ligne.copy(nom = it)) }
-        Champ(ligne.cible, "°C", nombre = true, modifier = Modifier.weight(1f)) { onChange(ligne.copy(cible = it)) }
-        Champ(ligne.tolerance, "±", nombre = true, modifier = Modifier.weight(1f)) { onChange(ligne.copy(tolerance = it)) }
-        IconButton(onClick = onSupprimer, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Filled.Delete, contentDescription = "Supprimer ${ligne.nom}", tint = couleurs().attenue)
+        Champ(ligne.nom, stringResource(R.string.nom), modifier = Modifier.weight(2.8f)) { onChange(ligne.copy(nom = it)) }
+        Champ(ligne.cible, stringResource(R.string.champ_degres), nombre = true, modifier = Modifier.weight(1f)) {
+            onChange(ligne.copy(cible = it))
         }
-    }
-}
-
-/** Un choix parmi quelques options, en puces (le texte reste entier, même long). Aussi utilisé par l'écran du widget. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun <T> Choix(options: List<Pair<T, String>>, choisi: T, onChoix: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (valeur, texte) ->
-            FilterChip(
-                selected = valeur == choisi,
-                onClick = { onChoix(valeur) },
-                label = { Text(texte) },
-                colors = couleursPuce(),
-                modifier = Modifier.height(48.dp),
+        Champ(ligne.tolerance, stringResource(R.string.champ_plus_moins), nombre = true, modifier = Modifier.weight(0.9f)) {
+            onChange(ligne.copy(tolerance = it))
+        }
+        IconButton(onClick = onSupprimer, modifier = Modifier.size(40.dp)) {
+            Icon(
+                Icons.Outlined.Delete,
+                contentDescription = stringResource(R.string.supprimer_nom, ligne.nom),
+                tint = Kit.couleurs.texteSecondaire,
             )
         }
     }
 }
-
-/** Une couleur d'accent : une pastille et son nom. */
-@Composable
-private fun PuceCouleur(o: OptionCouleur, choisie: Boolean, onClick: () -> Unit) {
-    val c = couleurs()
-    FilterChip(
-        selected = choisie,
-        onClick = onClick,
-        label = { Text(o.nom) },
-        leadingIcon = {
-            Box(
-                Modifier
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(Color(if (c.nuit) o.sombre else o.clair))
-                    .border(1.dp, c.attenue, CircleShape),
-            )
-        },
-        colors = couleursPuce(),
-        modifier = Modifier.height(48.dp),
-    )
-}
-
-@Composable
-private fun couleursPuce() = FilterChipDefaults.filterChipColors(
-    containerColor = couleurs().fond,
-    labelColor = couleurs().encre,
-    selectedContainerColor = couleurs().piste,
-    selectedLabelColor = couleurs().encre,
-)
 
 // ---------------------------------------------------------------- aperçu
 
-@Preview(name = "Réglages", heightDp = 1600)
+@Preview(name = "Réglages", heightDp = 2000)
 @Composable
 private fun ApercuReglages() = ThemeCuves(nuit = false) {
     ReglagesEcran(
         etat = EtatReglages(
-            utilisateur = "brasseur",
+            utilisateur = "brasseur-demo",
             cle = "aio_xxxx",
-            noms = listOf("IPA", "Blonde", "Pils"),
+            noms = listOf("Blonde", "IPA", "Pils"),
             echelleMin = "-5",
             echelleMax = "35",
             prereglages = listOf(LignePrereglage("Ale", "19", "1"), LignePrereglage("Lager", "11", "1")),
-            couleurs = listOf(
-                OptionCouleur(Apparence.NEUTRE, "Neutre", 0xFF000000.toInt(), 0xFFFFFFFF.toInt()),
-                OptionCouleur("ambre", "Ambre", 0xFFB87800.toInt(), 0xFFE8A33B.toInt()),
-            ),
         ),
-        onRetour = {}, onModifier = {}, onEnregistrer = {}, onTheme = {}, onCouleur = {}, onFondWidgets = {},
+        onRetour = {}, onModifier = {}, onEnregistrer = {}, onMode = {}, onAccent = {}, onLangue = {}, onAPropos = {},
     )
 }
+
