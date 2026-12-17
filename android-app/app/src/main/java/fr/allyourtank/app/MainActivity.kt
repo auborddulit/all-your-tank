@@ -29,7 +29,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import fr.allyourtank.app.ui.AProposEcran
 import fr.allyourtank.app.ui.AccueilEcran
+import fr.allyourtank.app.ui.QuoiDeNeufEcran
 import fr.allyourtank.app.ui.ConsigneFeuille
 import fr.allyourtank.app.ui.DetailEcran
 import fr.allyourtank.app.ui.ReglagesEcran
@@ -54,12 +57,12 @@ class MainActivity : ComponentActivity() {
 
     private val modele: CuvesViewModel by viewModels()
 
-    /** Thème et couleur au démarrage : s'ils changent dans les Réglages, on redessine. */
+    /** Thème, couleur et langue au démarrage : s'ils changent, on redessine. */
     private var apparence: String? = null
 
     override fun attachBaseContext(newBase: Context) {
-        // Thème forcé (clair ou sombre) dans les Réglages
-        super.attachBaseContext(Apparence.contexte(newBase))
+        // Thème forcé (clair ou sombre) et langue choisis dans les Réglages
+        super.attachBaseContext(Langue.contexte(Apparence.contexte(newBase)))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,11 +88,12 @@ class MainActivity : ComponentActivity() {
                 val reglages by modele.reglages.collectAsState()
                 var feuilleOuverte by rememberSaveable { mutableStateOf(false) }
                 val messages = remember { SnackbarHostState() }
+                val texteEnvoyee = stringResource(R.string.consigne_envoyee)
 
                 // Après un envoi réussi : « Consigne envoyée » en bas de l'écran
                 LaunchedEffect(envoi) {
                     if (envoi == Envoi.Reussi) {
-                        messages.showSnackbar("Consigne envoyée")
+                        messages.showSnackbar(texteEnvoyee)
                         modele.oublierEnvoi()
                     }
                 }
@@ -135,17 +139,28 @@ class MainActivity : ComponentActivity() {
                             onRetour = { modele.retour() },
                             onModifier = { changement -> modele.modifierReglages(changement) },
                             onEnregistrer = { modele.enregistrerReglages() },
-                            // Thème et couleur : on redessine toute l'activité avec les nouvelles couleurs
-                            onTheme = { t ->
-                                modele.choisirTheme(t)
+                            // Thème, couleur et langue : on redessine toute l'activité
+                            onMode = { m ->
+                                modele.choisirMode(m)
                                 recreate()
                             },
-                            onCouleur = { id ->
-                                modele.choisirCouleur(id)
+                            onAccent = { a ->
+                                modele.choisirAccent(a)
                                 recreate()
                             },
-                            onFondWidgets = { f -> modele.choisirFondWidgets(f) },
+                            onLangue = { l ->
+                                modele.choisirLangue(l)
+                                // Android 13 et plus redessine l'appli lui-même dans la nouvelle langue
+                                if (Build.VERSION.SDK_INT < 33) recreate()
+                            },
+                            onAPropos = { modele.ouvrirAPropos() },
                         )
+                    } else if (actuel == Ecran.APropos) {
+                        BackHandler { modele.retour() }
+                        AProposEcran(onRetour = { modele.retour() }, onQuoiDeNeuf = { modele.ouvrirQuoiDeNeuf() })
+                    } else if (actuel == Ecran.QuoiDeNeuf) {
+                        BackHandler { modele.retour() }
+                        QuoiDeNeufEcran(onRetour = { modele.retour() })
                     } else {
                         AccueilEcran(
                             etat = accueil,
@@ -183,7 +198,7 @@ class MainActivity : ComponentActivity() {
         modele.reprendre()
     }
 
-    private fun apparenceActuelle() = "${Apparence.theme(this)}/${Apparence.couleur(this)}"
+    private fun apparenceActuelle() = "${Apparence.mode(this)}/${Apparence.accent(this)}/${Langue.choisie(this)}"
 
     /** Si l'intention demande une cuve (widget, notification), ouvrir son détail. */
     private fun suivre(intent: Intent?) {

@@ -1,5 +1,8 @@
 package fr.allyourtank.app
 
+import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.ModeTheme
+
 /*
  * Le formulaire des Réglages, tel qu'il est tapé (du texte), et sa
  * vérification avant l'enregistrement. Rien d'Android ici : testé sur
@@ -8,9 +11,6 @@ package fr.allyourtank.app
 
 /** Une ligne de l'éditeur de préréglages, telle qu'elle est tapée. */
 data class LignePrereglage(val nom: String = "", val cible: String = "", val tolerance: String = "")
-
-/** Une couleur d'accent proposée : identifiant, nom, teinte en mode clair et sombre (ARGB). */
-data class OptionCouleur(val id: String, val nom: String, val clair: Int, val sombre: Int)
 
 /**
  * Tout l'écran des Réglages : le formulaire (enregistré par « Enregistrer et
@@ -25,11 +25,10 @@ data class EtatReglages(
     val prereglages: List<LignePrereglage> = emptyList(),
     val enCours: Boolean = false,      // test de connexion en cours
     val message: String? = null,       // résultat du dernier enregistrement
-    // Apparence
-    val theme: Apparence.Theme = Apparence.Theme.TELEPHONE,
-    val couleur: String = Apparence.NEUTRE,
-    val fondWidgets: Apparence.Fond = Apparence.Fond.OPAQUE,
-    val couleurs: List<OptionCouleur> = emptyList(),
+    // Apparence et langue (appliquées dès qu'on les touche)
+    val mode: ModeTheme = ModeTheme.SYSTEME,
+    val accent: Accent = Accent.SYSTEME,
+    val langue: Langue = Langue.SYSTEME,
 )
 
 object Formulaire {
@@ -55,11 +54,11 @@ object Formulaire {
         val a = Format.lireNombre(mini)
         val b = Format.lireNombre(maxi)
         val probleme = when {
-            a == null || b == null -> "indiquez un minimum et un maximum"
+            a == null || b == null -> Mots.t(R.string.echelle_vide)
             a < ECHELLE_LIMITE_BASSE || b > ECHELLE_LIMITE_HAUTE ->
-                "elle doit rester entre ${Format.court(ECHELLE_LIMITE_BASSE)} et ${Format.court(ECHELLE_LIMITE_HAUTE)} °C"
+                Mots.t(R.string.echelle_limites, Format.court(ECHELLE_LIMITE_BASSE), Format.court(ECHELLE_LIMITE_HAUTE))
             b - a < ECHELLE_ECART_MINI ->
-                "il faut au moins ${Format.court(ECHELLE_ECART_MINI)} °C entre le minimum et le maximum"
+                Mots.t(R.string.echelle_ecart, Format.court(ECHELLE_ECART_MINI))
             else -> null
         }
         return if (probleme != null || a == null || b == null) Echelle(ancienMin, ancienMax, probleme)
@@ -90,6 +89,6 @@ object Formulaire {
 
     /** Les avertissements à ajouter au message après l'enregistrement. */
     fun avertissements(ignorees: Int, problemeEchelle: String?): String =
-        (if (ignorees > 0) "\n⚠ $ignorees préréglage(s) incomplet(s) ignoré(s)." else "") +
-            (if (problemeEchelle != null) "\n⚠ Échelle des cadrans non modifiée : $problemeEchelle." else "")
+        (if (ignorees > 0) "\n" + Mots.p(R.plurals.prereglages_ignores, ignorees, ignorees) else "") +
+            (if (problemeEchelle != null) "\n" + Mots.t(R.string.echelle_non_modifiee, problemeEchelle) else "")
 }

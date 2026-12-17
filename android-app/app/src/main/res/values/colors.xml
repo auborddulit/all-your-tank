@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Couleurs utilisées hors de Compose : fond des fenêtres (thème), fonds du widget,
-     icône. Les couleurs des écrans sont dans ui/Theme.kt. « bande » ne sert que de
-     secours (la couleur d'accent est choisie dans les Réglages).
+<!-- Couleurs utilisées hors de Compose. Elles viennent du kit graphisme (kit_…, dans
+     kit-base) ; les écrans prennent les leurs dans ui/Theme.kt.
      Mode clair ici, mode sombre dans values-night/. -->
 <resources>
-    <color name="fond">#FFFFFF</color>
-    <color name="encre">#000000</color>
-    <color name="attenue">#6B6B6B</color>
-    <color name="bande">#B87800</color>
+    <!-- Fond de l'icône de l'appli (inchangé) -->
     <color name="fond_icone">#000000</color>
-    <!-- Fonds du widget -->
-    <color name="fond_semi">#8CFFFFFF</color>
-    <color name="blanc">#FFFFFF</color>
-    <color name="noir">#000000</color>
-    <color name="blanc_semi">#8CFFFFFF</color>
-    <color name="noir_semi">#8C000000</color>
+    <!-- Fond semi-transparent du widget : la couleur de carte du kit (#F3F3F3) à 50 % -->
+    <color name="fond_widget_semi">#80F3F3F3</color>
 </resources>

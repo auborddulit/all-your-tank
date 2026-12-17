@@ -22,11 +22,14 @@ data class Point(val instant: Instant, val valeur: Double)
  * Les périodes proposées, avec ce qu'on demande à Adafruit IO :
  * « heures » d'historique, et « resolution » = une moyenne toutes les N minutes.
  */
-enum class Periode(val heures: Int, val resolution: Int, val libelle: String) {
-    H6(6, 1, "6 h"),
-    H24(24, 5, "24 h"),
-    J7(168, 30, "7 jours"),
-    J30(720, 120, "30 jours"),
+enum class Periode(val heures: Int, val resolution: Int, private val texte: Int) {
+    H6(6, 1, R.string.periode_6h),
+    H24(24, 5, R.string.periode_24h),
+    J7(168, 30, R.string.periode_7j),
+    J30(720, 120, R.string.periode_30j);
+
+    /** « 6 h », « 7 jours »… dans la langue de l'appli. */
+    val libelle: String get() = Mots.t(texte)
 }
 
 /**

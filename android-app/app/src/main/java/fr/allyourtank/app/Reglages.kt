@@ -19,12 +19,15 @@ data class Reglages(
     companion object {
         private const val FICHIER = "reglages"
 
+        /** « Cuve 2 » (« Tank 2 » en anglais) : le nom d'une cuve qui n'en a pas. */
+        fun nomParDefaut(n: Int): String = Mots.t(R.string.cuve_numero, n)
+
         fun lire(ctx: Context): Reglages {
             val p = ctx.getSharedPreferences(FICHIER, Context.MODE_PRIVATE)
             return Reglages(
                 utilisateur = p.getString("utilisateur", "") ?: "",
                 cle = p.getString("cle", "") ?: "",
-                noms = (1..NB_CUVES).map { p.getString("nom$it", null) ?: "Cuve $it" },
+                noms = (1..NB_CUVES).map { p.getString("nom$it", null) ?: nomParDefaut(it) },
                 echelleMin = p.getFloat("echelle_min", ECHELLE_MIN_DEFAUT.toFloat()).toDouble(),
                 echelleMax = p.getFloat("echelle_max", ECHELLE_MAX_DEFAUT.toFloat()).toDouble(),
             )
@@ -34,7 +37,7 @@ data class Reglages(
             ctx.getSharedPreferences(FICHIER, Context.MODE_PRIVATE).edit().apply {
                 putString("utilisateur", r.utilisateur.trim())
                 putString("cle", r.cle.trim())
-                r.noms.forEachIndexed { i, nom -> putString("nom${i + 1}", nom.trim().ifEmpty { "Cuve ${i + 1}" }) }
+                r.noms.forEachIndexed { i, nom -> putString("nom${i + 1}", nom.trim().ifEmpty { nomParDefaut(i + 1) }) }
                 putFloat("echelle_min", r.echelleMin.toFloat())
                 putFloat("echelle_max", r.echelleMax.toFloat())
                 apply()

@@ -64,8 +64,9 @@ import kotlin.math.roundToInt
  *  - large et peu haut : grand cadran avec la valeur, le nom dessous ;
  *  - moyen (4 × 2 et plus) : le nom, le cadran avec la valeur, puis
  *    « 19 ±1 » ou « ▲ CHAUD +1,4 ».
- * Une cuve en alerte se repère à son aiguille et à ses textes rouges (bleus
- * si trop froid). Toucher une cuve ouvre son détail dans l'appli.
+ * Une cuve en alerte se repère à son aiguille et à ses textes rouges (avec
+ * ▲ ou ▼). Le nom et la zone de tolérance de chaque cuve prennent la couleur
+ * choisie pour elle. Toucher une cuve ouvre son détail dans l'appli.
  *
  * Les données sont relues à chaque mise à jour (WidgetCuves.actualiser).
  */
@@ -133,7 +134,7 @@ private fun CuvePetite(d: DonneesWidget, i: Int, cadran: Float?) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (cadran != null) CadranWidget(d, i, cadran, DessinCadran.Taille.PETIT)
         Texte(TextesCuves.widgetTemp(e), d, TextesCuves.widgetTon(e), 14, gras = true)
-        Texte(d.noms[i], d, Ton.ATTENUE, 11)
+        TexteCuve(d.noms[i], d, i, 11)
     }
 }
 
@@ -147,7 +148,7 @@ private fun CuveCompacte(d: DonneesWidget, i: Int, cadran: Float?) {
             Spacer(GlanceModifier.width(4.dp))
         }
         Column {
-            Texte(d.noms[i], d, Ton.ATTENUE, 12, centre = false)
+            TexteCuve(d.noms[i], d, i, 12, centre = false)
             Texte(TextesCuves.widgetTemp(e), d, TextesCuves.widgetTon(e), 17, gras = true, centre = false)
         }
     }
@@ -163,7 +164,7 @@ private fun CuveLarge(d: DonneesWidget, i: Int, cadran: Float?) {
         } else {
             Texte(TextesCuves.widgetTemp(e), d, TextesCuves.widgetTon(e), 17, gras = true)
         }
-        Texte(d.noms[i], d, Ton.ATTENUE, 11)
+        TexteCuve(d.noms[i], d, i, 11)
     }
 }
 
@@ -173,13 +174,13 @@ private fun CuveMoyenne(d: DonneesWidget, i: Int, cadran: Float?) {
     val e = d.etats[i]
     val ligne = TextesCuves.widgetLigne(e)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Texte(d.noms[i], d, Ton.NORMAL, 13, gras = true)
+        TexteCuve(d.noms[i], d, i, 13, gras = true)
         if (cadran != null) {
             CadranWidget(d, i, cadran, DessinCadran.Taille.MOYEN)
         } else {
             Texte(TextesCuves.widgetTemp(e), d, TextesCuves.widgetTon(e), 17, gras = true)
         }
-        // « 19 ±1 » en gris ; les alertes en gras, en rouge ou en bleu
+        // « 19 ±1 » en gris ; les alertes en gras, en rouge
         val alerte = ligne.ton == Ton.ALERTE || ligne.ton == Ton.FROID
         Texte(ligne.texte, d, if (alerte) ligne.ton else Ton.ATTENUE, 13, gras = alerte)
     }
@@ -202,6 +203,22 @@ private fun Texte(texte: String, d: DonneesWidget, ton: Ton, sp: Int, gras: Bool
     )
 }
 
+/** Le nom d'une cuve, dans la couleur choisie pour elle (version claire et sombre). */
+@Composable
+private fun TexteCuve(texte: String, d: DonneesWidget, i: Int, sp: Int, gras: Boolean = false, centre: Boolean = true) {
+    val (jour, nuit) = d.style.cuves[i]
+    Text(
+        texte,
+        maxLines = 1,
+        style = TextStyle(
+            color = ColorProvider(day = jour, night = nuit),
+            fontSize = sp.sp,
+            fontWeight = if (gras) FontWeight.Medium else FontWeight.Normal,
+            textAlign = if (centre) TextAlign.Center else TextAlign.Start,
+        ),
+    )
+}
+
 /**
  * Le cadran d'une cuve, « largeur » dp.
  * Avec un fond : 4 couches blanches empilées, chacune teinte en version claire
@@ -217,7 +234,7 @@ private fun CadranWidget(d: DonneesWidget, i: Int, largeur: Float, taille: Dessi
     val description = TextesCuves.descriptionCadran(d.noms[i], e)
 
     if (d.style.transparent) {
-        val couleurs = couleursCadran(d.style.nuit, Color.Transparent)
+        val couleurs = couleursCadran(d.style.nuit.copy(accent = d.style.cuves[i].second), Color.Transparent)
         Image(
             provider = ImageProvider(ImagesCadran.complet(px, e, d.mini, d.maxi, couleurs, taille, ombre = true)),
             contentDescription = description,
@@ -232,7 +249,12 @@ private fun CadranWidget(d: DonneesWidget, i: Int, largeur: Float, taille: Dessi
                 // La description une seule fois, sur la première couche
                 contentDescription = if (calque == DessinCadran.Calque.PISTE) description else null,
                 modifier = place,
-                colorFilter = ColorFilter.tint(jourNuit(d) { teinte(it, e, calque) }),
+                colorFilter = ColorFilter.tint(
+                    if (calque == DessinCadran.Calque.TOLERANCE) {
+                        // La zone de tolérance prend la couleur de la cuve
+                        ColorProvider(day = d.style.cuves[i].first, night = d.style.cuves[i].second)
+                    } else jourNuit(d) { teinte(it, e, calque) },
+                ),
             )
         }
     }
@@ -243,7 +265,7 @@ private fun teinte(c: Couleurs, e: EtatCuve, calque: DessinCadran.Calque): Color
     DessinCadran.Calque.PISTE -> c.piste
     DessinCadran.Calque.GRADUATIONS -> c.graduation
     DessinCadran.Calque.TOLERANCE -> c.accent
-    // Aiguille et valeur : comme dans l'appli (encre, rouge, bleu, ou gris sans mesure récente)
+    // Aiguille et valeur : comme dans l'appli (encre, rouge, ou gris sans mesure récente)
     DessinCadran.Calque.AIGUILLE -> c.ton(TextesCuves.widgetTon(e))
 }
 

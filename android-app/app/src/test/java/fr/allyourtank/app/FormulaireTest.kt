@@ -6,6 +6,10 @@ import org.junit.Test
 
 /** Tests de la vérification du formulaire des Réglages. */
 class FormulaireTest {
+    init {
+        MotsDeTest.installer()
+    }
+
 
     @Test
     fun echelleValable() {
@@ -20,7 +24,7 @@ class FormulaireTest {
         // champ vide : on garde l'ancienne
         val vide = Formulaire.lireEchelle("", "30", -5.0, 35.0)
         assertEquals(-5.0, vide.mini, 1e-9)
-        assertEquals("indiquez un minimum et un maximum", vide.probleme)
+        assertEquals("indique un minimum et un maximum", vide.probleme)
         // hors limites
         assertEquals(
             "elle doit rester entre -20 et 60 °C",
@@ -61,8 +65,8 @@ class FormulaireTest {
     fun avertissements() {
         assertEquals("", Formulaire.avertissements(0, null))
         assertEquals(
-            "\n⚠ 2 préréglage(s) incomplet(s) ignoré(s).\n⚠ Échelle des cadrans non modifiée : indiquez un minimum et un maximum.",
-            Formulaire.avertissements(2, "indiquez un minimum et un maximum"),
+            "\n⚠ 2 préréglages incomplets ignorés.\n⚠ Échelle des cadrans non modifiée : indique un minimum et un maximum.",
+            Formulaire.avertissements(2, "indique un minimum et un maximum"),
         )
     }
 }

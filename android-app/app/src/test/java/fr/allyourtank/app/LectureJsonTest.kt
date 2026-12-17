@@ -8,6 +8,10 @@ import java.time.Instant
 
 /** Tests de la lecture des réponses d'Adafruit IO (historique et consignes). */
 class LectureJsonTest {
+    init {
+        MotsDeTest.installer()
+    }
+
 
     @Test
     fun chartAvecValeursEnTexteOuEnNombre() {

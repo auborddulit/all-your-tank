@@ -8,6 +8,10 @@ import java.time.Instant
 
 /** Tests des calculs des écrans : axes, tendance, préréglage, cadran, ordre des cartes. */
 class CalculsTest {
+    init {
+        MotsDeTest.installer()
+    }
+
 
     // ---------------------------------------------------------------- axes
 

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mode sombre : fond noir pur, texte blanc pur, gris neutres -->
+<!-- Mode sombre -->
 <resources>
-    <color name="fond">#000000</color>
-    <color name="encre">#FFFFFF</color>
-    <color name="attenue">#9E9E9E</color>
-    <color name="bande">#E8A33B</color>
-    <color name="fond_semi">#8C000000</color>
+    <!-- La couleur de carte du kit en sombre (#161616) à 50 % -->
+    <color name="fond_widget_semi">#80161616</color>
 </resources>

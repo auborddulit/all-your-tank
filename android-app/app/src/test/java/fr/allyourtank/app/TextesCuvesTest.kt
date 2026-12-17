@@ -10,6 +10,10 @@ import java.time.ZonedDateTime
 
 /** Tests des textes de l'accueil, des repères d'heures et de la bande de tolérance. */
 class TextesCuvesTest {
+    init {
+        MotsDeTest.installer()
+    }
+
     private val paris = ZoneId.of("Europe/Paris")
     private val maintenant = Instant.parse("2026-11-23T12:40:00Z")   // 13 h 40 à Paris
     private val ok = EtatCuve(19.3, 19.0, 1.0, 0)
@@ -19,7 +23,7 @@ class TextesCuvesTest {
     @Test
     fun ligneEtat() {
         assertEquals(
-            "Touchez Réglages pour entrer votre compte Adafruit IO",
+            "Touche Réglages pour entrer ton compte Adafruit IO",
             TextesCuves.ligneEtat(false, null, 0, null, listOf(ok), maintenant, paris).texte,
         )
         val heureLecture = Instant.parse("2026-11-23T11:58:00Z").toEpochMilli()

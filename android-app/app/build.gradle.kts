@@ -21,7 +21,8 @@ android {
         minSdk = 26          // Android 8.0 et plus récent
         targetSdk = 34
         versionCode = numeroVersion
-        versionName = "1.0.$numeroVersion"
+        // 1.1 décidé à la main (voir CHANGELOG.md), le dernier chiffre ajouté par la fabrication
+        versionName = "1.1.$numeroVersion"
     }
 
     // Clé de signature : elle est gardée dans les « secrets » GitHub du dépôt
@@ -75,12 +76,22 @@ android {
         }
     }
 
+    // Le journal des changements (android-app/CHANGELOG.md) est copié dans l'appli
+    // pour l'écran « Quoi de neuf » : un seul fichier à tenir à jour.
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/journal"))
+
     lint {
         // Les vérifications du Play Store ne concernent pas une appli installée à la main
         checkReleaseBuilds = false
         abortOnError = false
     }
 }
+
+val copierJournal = tasks.register<Copy>("copierJournal") {
+    from(rootProject.file("CHANGELOG.md"))
+    into(layout.buildDirectory.dir("generated/journal"))
+}
+tasks.named("preBuild") { dependsOn(copierJournal) }
 
 kotlin {
     compilerOptions {

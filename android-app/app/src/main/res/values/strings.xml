@@ -1,6 +1,231 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Texts in English (the default language). French: values-fr/strings.xml.
+     The common texts (Settings, Theme, Accent colour…) come from the graphics kit (kit_…). -->
 <resources>
-    <string name="app_name">All your tank</string>
-    <string name="widget_name">Cuves de la brasserie</string>
-    <string name="widget_description">Température des 3 cuves, avec leur cadran. Touchez une cuve pour ouvrir l\'appli.</string>
+    <string name="app_name" translatable="false">All Your Tank</string>
+    <!-- Name at the top of the home screen: first part thin and grey, last word bold -->
+    <string name="nom_debut" translatable="false">All Your\u0020</string>
+    <string name="nom_fin" translatable="false">Tank</string>
+    <!-- Language of these texts: "en" here, "fr" in values-fr (used for numbers and dates) -->
+    <string name="code_langue" translatable="false">en</string>
+    <string name="signature">All your tank are belong to us.</string>
+
+    <string name="widget_name">Brewery tanks</string>
+    <string name="widget_description">Temperature of the 3 tanks, with their dial. Tap a tank to open the app.</string>
+
+    <!-- Durations and times -->
+    <string name="duree_secondes">%d s</string>
+    <string name="duree_minutes">%d min</string>
+    <string name="duree_heures">%d h</string>
+    <string name="duree_jours">%d days</string>
+    <string name="heure_ronde">%d:00</string>
+    <string name="heure_minutes">%1$d:%2$02d</string>
+    <string name="format_jour_mois" translatable="false">d MMM</string>
+    <string name="jour_heure">%1$s %2$s</string>
+    <string name="quand_quoi">%1$s · %2$s</string>
+    <string name="depuis_matin">Since %s this morning</string>
+    <string name="depuis_apres_midi">Since %s this afternoon</string>
+    <string name="depuis_soir">Since %s this evening</string>
+    <string name="depuis_hier">Since yesterday, %s</string>
+    <string name="depuis_jour">Since %1$s, %2$s</string>
+    <string name="depuis_date">Since %s</string>
+    <string name="periode_6h">6 h</string>
+    <string name="periode_24h">24 h</string>
+    <string name="periode_7j">7 days</string>
+    <string name="periode_30j">30 days</string>
+
+    <!-- Values -->
+    <string name="valeur_degres">%s °C</string>
+    <string name="valeur_tolerance">%1$s ±%2$s</string>
+    <string name="valeur_degres_tolerance">%1$s °C ±%2$s</string>
+    <string name="tolerance_option">±%s</string>
+    <string name="cuve_numero">Tank %d</string>
+
+    <!-- Status line under the home screen title -->
+    <string name="etat_sans_compte">Tap Settings to enter your Adafruit IO account</string>
+    <string name="etat_hors_ligne">Offline · last values from %s</string>
+    <string name="etat_boitier_muet">The box has sent nothing for %s</string>
+    <string name="etat_attente">Waiting for the first readings</string>
+    <string name="etat_en_ligne">Box online · read %s ago</string>
+
+    <!-- A tank card -->
+    <string name="cuve_pas_de_mesure">No reading yet</string>
+    <string name="cuve_non_surveillee">Not monitored</string>
+    <string name="cuve_sonde_muette">Probe silent for %s</string>
+    <string name="cuve_cible_non_reglee">Target not set</string>
+    <string name="cuve_trop_chaud">▲ Too warm · %s</string>
+    <string name="cuve_trop_froid">▼ Too cold · %s</string>
+    <string name="cuve_dans_la_cible">✓ On target · %s</string>
+    <string name="cible_seule">Target %s</string>
+    <string name="cible_tolerance">Target %1$s ±%2$s</string>
+    <string name="cible_prereglage">%1$s · %2$s</string>
+    <string name="tendance_stable">Steady over 3 h</string>
+    <string name="tendance_hausse">Rising: %s °C in 3 h</string>
+    <string name="tendance_baisse">Falling: %s °C in 3 h</string>
+    <string name="trop_chaud">Too warm</string>
+    <string name="trop_froid">Too cold</string>
+    <string name="accueil_ouvrir">Open %s</string>
+
+    <!-- Dial, for screen readers -->
+    <string name="cadran_pas_de_mesure">%s: no reading</string>
+    <string name="cadran_non_surveillee">not monitored</string>
+    <string name="cadran_mesure_ancienne">reading from %s ago</string>
+    <string name="cadran_trop_chaud">too warm</string>
+    <string name="cadran_trop_froid">too cold</string>
+    <string name="cadran_cible_non_reglee">target not set</string>
+    <string name="cadran_dans_la_cible">on target</string>
+    <string name="cadran_tolerance">, tolerance %1$s to %2$s °C</string>
+    <string name="cadran_description">%1$s: %2$s °C, %3$s%4$s</string>
+
+    <!-- Curves -->
+    <string name="historique_indisponible">History unavailable</string>
+    <string name="courbe_pas_de_mesure">No reading over %s</string>
+    <string name="courbe_description_vide">%1$s curve of %2$s: no reading</string>
+    <string name="courbe_description">%1$s curve of %2$s: from %3$s to %4$s °C</string>
+
+    <!-- Tank detail -->
+    <string name="detail_releve">%1$s · read %2$s ago</string>
+    <string name="detail_au_dessus">%1$s °C above the tolerance (%2$s)</string>
+    <string name="detail_en_dessous">%1$s °C below the tolerance (%2$s)</string>
+    <string name="badge_chaud">▲ WARM</string>
+    <string name="badge_froid">▼ COLD</string>
+    <string name="consigne">Setpoint</string>
+    <string name="consigne_prereglage">Setpoint · %s</string>
+    <string name="consigne_non_reglee">Not set</string>
+    <string name="modifier">Change</string>
+    <string name="regler">Set</string>
+    <string name="consigne_envoyee">Setpoint sent</string>
+
+    <!-- Setpoint sheet -->
+    <string name="de_nom">for %s</string>
+    <string name="de_nom_elide">for %s</string>
+    <string name="consigne_titre">Setpoint %s</string>
+    <string name="consigne_actuelle">currently %1$s °C ±%2$s</string>
+    <string name="consigne_actuelle_non_surveillee">currently not monitored</string>
+    <string name="consigne_pas_reglee">setpoint not set</string>
+    <string name="consigne_sous_titre">%1$s · %2$s</string>
+    <string name="prereglage_puce">%1$s · %2$s ±%3$s</string>
+    <string name="enregistrer_prereglage">+ Save</string>
+    <string name="baisser_cible">Lower the target</string>
+    <string name="monter_cible">Raise the target</string>
+    <string name="consigne_avant_pas">before: %1$s °C · steps of %2$s °C</string>
+    <string name="consigne_pas">steps of %s °C</string>
+    <string name="regle_description">Target ruler, drag to change</string>
+    <string name="surveiller">Monitor this tank</string>
+    <string name="tolerance">Tolerance</string>
+    <string name="resume_alertes">Alert below %1$s and above %2$s.</string>
+    <string name="resume_sans_alerte">%1$s for this tank: not on the phone, not on the box, not by e-mail.</string>
+    <string name="resume_sans_alerte_gras">No temperature alert</string>
+    <string name="envoi_erreur">⚠ %s</string>
+    <string name="envoyer">Send to the box</string>
+    <string name="envoi_en_cours">Sending…</string>
+    <string name="note_envoi">The box gets the setpoint a few seconds after sending.</string>
+    <string name="nouveau_prereglage">New preset</string>
+    <string name="nom">Name</string>
+    <string name="enregistrer">Save</string>
+
+    <!-- Default presets -->
+    <string name="prereglage_garde">Cold crash</string>
+    <string name="prereglage_ale">Ale</string>
+    <string name="prereglage_diacetyle">Diacetyl rest</string>
+    <string name="prereglage_lager">Lager</string>
+
+    <!-- Settings -->
+    <string name="section_compte">Adafruit IO account</string>
+    <string name="aide_compte">On io.adafruit.com, yellow key icon: your username (Username) and your key (Active Key, starts with aio_).</string>
+    <string name="champ_utilisateur">Username</string>
+    <string name="champ_cle">Key (aio_…)</string>
+    <string name="afficher">Show</string>
+    <string name="masquer">Hide</string>
+    <string name="section_noms">Tank names</string>
+    <string name="section_echelle">Dial scale</string>
+    <string name="champ_min">Min (°C)</string>
+    <string name="champ_max">Max (°C)</string>
+    <string name="aide_echelle">Shared by the 3 tanks, in the app and the widget. At least 5 °C apart.</string>
+    <string name="section_prereglages">Presets</string>
+    <string name="aide_prereglages">Name, target temperature (°C) and tolerance (± °C).</string>
+    <string name="champ_degres">°C</string>
+    <string name="champ_plus_moins">±</string>
+    <string name="supprimer_nom">Delete %s</string>
+    <string name="ajouter_prereglage">Add a preset</string>
+    <string name="enregistrer_tester">Save and test</string>
+    <string name="connexion_en_cours">Connecting…</string>
+    <string name="aide_enregistrer">Saves the account, the names, the scale and the presets, then checks the connection.</string>
+    <string name="section_widget">Widget</string>
+    <string name="aide_widget">To add it: long press on the home screen, Widgets, then All Your Tank. Each widget has its own background and colours.</string>
+    <string name="langue_francais" translatable="false">Français</string>
+    <string name="langue_anglais" translatable="false">English</string>
+    <string name="pied_version">All Your Tank %s · MIT</string>
+    <string name="reglages_enregistre_sans_compte">Saved. Enter your Adafruit IO username and key.</string>
+    <string name="reglages_connexion">Connecting to Adafruit IO…</string>
+    <string name="reglages_aucun_feed">Connected, but there is no cuve1, cuve2 or cuve3 feed on this account.</string>
+    <plurals name="reglages_reussi">
+        <item quantity="one">✓ Saved, connected (%d tank found).</item>
+        <item quantity="other">✓ Saved, connected (%d tanks found).</item>
+    </plurals>
+    <plurals name="prereglages_ignores">
+        <item quantity="one">⚠ %d incomplete preset ignored.</item>
+        <item quantity="other">⚠ %d incomplete presets ignored.</item>
+    </plurals>
+    <string name="echelle_vide">enter a minimum and a maximum</string>
+    <string name="echelle_limites">it must stay between %1$s and %2$s °C</string>
+    <string name="echelle_ecart">it needs at least %s °C between the minimum and the maximum</string>
+    <string name="echelle_non_modifiee">⚠ Dial scale not changed: %s.</string>
+
+    <!-- About -->
+    <string name="adafruit" translatable="false">Adafruit IO</string>
+    <string name="envoi_adafruit">io.adafruit.com · with your username and key, to read the temperatures and their history, and to send the setpoint to the box. Every 15 min in the background, and when the app is open.</string>
+    <string name="code_source_valeur" translatable="false">GitHub</string>
+    <string name="auteur_valeur" translatable="false">auborddulit</string>
+    <string name="non_officielle">Unofficial app, not affiliated with Adafruit.</string>
+    <string name="credit_police">Outfit font · SIL Open Font License</string>
+    <string name="aucun_changement">No changes listed.</string>
+
+    <!-- Errors -->
+    <string name="erreur_pas_de_compte">Open the app to set it up</string>
+    <string name="erreur_compte_d_abord">First enter your account in the settings</string>
+    <string name="erreur_lecture">Could not read</string>
+    <string name="erreur_envoi">Could not send</string>
+    <string name="erreur_compte_introuvable">Adafruit IO account not found</string>
+    <string name="erreur_feed_introuvable">Feed %s not found on Adafruit IO</string>
+    <string name="erreur_pas_de_connexion">No internet connection</string>
+    <string name="erreur_identifiants">Wrong Adafruit IO username or key</string>
+    <string name="erreur_trop_de_demandes">Too many requests, try again in a minute</string>
+    <string name="erreur_trop_d_envois">Too many sends, try again in a minute</string>
+    <string name="erreur_code">Adafruit IO answered: error %d</string>
+
+    <!-- Notifications -->
+    <string name="canal_alertes">Tank alerts</string>
+    <string name="canal_alertes_description">Tank out of tolerance, probe error, silent box</string>
+    <string name="alerte_boitier">The box sends nothing any more</string>
+    <string name="alerte_boitier_rappel">The box still sends nothing</string>
+    <string name="alerte_boitier_detail">No reading for %s. Power or Wi-Fi cut?</string>
+    <string name="alerte_sonde">%s: the probe stopped measuring</string>
+    <string name="alerte_sonde_rappel">%s: the probe still does not measure</string>
+    <string name="alerte_sonde_detail">Last reading %s ago. The other tanks are fine: check this probe\'s cable.</string>
+    <string name="alerte_chaude">%1$s too warm: %2$s °C</string>
+    <string name="alerte_chaude_rappel">%1$s still too warm: %2$s °C</string>
+    <string name="alerte_froide">%1$s too cold: %2$s °C</string>
+    <string name="alerte_froide_rappel">%1$s still too cold: %2$s °C</string>
+    <string name="alerte_hors_tolerance">Target %1$s ± %2$s °C. Tap to open the tank.</string>
+    <string name="alerte_hors_tolerance_rappel">Out of tolerance for %1$s · target %2$s ± %3$s °C.</string>
+
+    <!-- Widget -->
+    <string name="widget_pas_de_mesure">no reading</string>
+    <string name="widget_non_surveillee">not monitored</string>
+    <string name="widget_il_y_a">%s ago</string>
+    <string name="widget_cible_non_reglee">target not set</string>
+    <string name="widget_chaud">▲ WARM %s</string>
+    <string name="widget_froid">▼ COLD %s</string>
+    <string name="widget_titre">Tanks widget</string>
+    <string name="widget_cuve">%1$s · %2$s</string>
+    <string name="widget_aide_couleurs">The widget follows the phone\'s light or dark mode. The alert red never changes.</string>
+    <string name="widget_apercu">Widget preview</string>
+    <string name="couleur_perso_titre">Custom colour · %s</string>
+    <string name="couleur_perso_aide">Pick a hue. The app makes a dark version for the light theme and a light version for the dark theme, always readable.</string>
+    <string name="teinte">Hue</string>
+    <string name="theme_clair">Light theme</string>
+    <string name="theme_sombre">Dark theme</string>
+    <string name="choisir">Choose</string>
+    <string name="modifier_couleur_perso">Change the custom colour</string>
 </resources>

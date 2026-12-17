@@ -31,6 +31,8 @@ import fr.allyourtank.app.Bande
 import fr.allyourtank.app.Courbe
 import fr.allyourtank.app.EtatCuve
 import fr.allyourtank.app.Format
+import fr.allyourtank.app.Mots
+import fr.allyourtank.app.R
 import fr.allyourtank.app.Historique
 import fr.allyourtank.app.Periode
 import fr.allyourtank.app.Prereglage
@@ -74,10 +76,10 @@ fun CourbeCuve(
     val zone = Modifier.fillMaxWidth().height(haut + hauteurTrace + AXE)
     when (courbe) {
         is Courbe.Chargement -> Box(modifier.then(zone))   // place gardée, vide
-        is Courbe.Indisponible -> Message("Historique indisponible", modifier.then(zone))
+        is Courbe.Indisponible -> Message(Mots.t(R.string.historique_indisponible), modifier.then(zone))
         is Courbe.Prete -> {
             if (courbe.historique.temperatures.isEmpty()) {
-                Message("Pas de mesure sur ${periode.libelle}", modifier.then(zone))
+                Message(Mots.t(R.string.courbe_pas_de_mesure, periode.libelle), modifier.then(zone))
             } else {
                 Trace(
                     nom, courbe.historique, etat, fondCarte, modifier.then(zone),
@@ -136,9 +138,11 @@ private fun Trace(
         etat.froid -> c.froid
         else -> c.encre
     }
-    val description = if (points.isEmpty()) "Courbe ${periode.libelle} de $nom : pas de mesure" else
-        "Courbe ${periode.libelle} de $nom : de ${Format.temp(points.minOf { it.valeur })} " +
-            "à ${Format.temp(points.maxOf { it.valeur })} °C"
+    val description = if (points.isEmpty()) Mots.t(R.string.courbe_description_vide, periode.libelle, nom) else
+        Mots.t(
+            R.string.courbe_description, periode.libelle, nom,
+            Format.temp(points.minOf { it.valeur }), Format.temp(points.maxOf { it.valeur }),
+        )
 
     Canvas(modifier.semantics { contentDescription = description }) {
         val gauche = COLONNE.toPx() + 4.dp.toPx()

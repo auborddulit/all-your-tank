@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 /**
  * L'écran d'ajout du widget, en Compose (voir widget/ReglageWidgetEcran.kt) :
- * fond et couleur du widget, avec un aperçu, puis « Ajouter ».
+ * fond du widget et couleur de chaque cuve, avec un aperçu, puis « Ajouter le widget ».
  * Android l'ouvre quand on pose le widget, et ensuite par appui long sur le
  * widget, puis le crayon.
  */
@@ -30,8 +30,8 @@ class ReglageWidgetActivity : ComponentActivity() {
     private var numero = AppWidgetManager.INVALID_APPWIDGET_ID
 
     override fun attachBaseContext(newBase: Context) {
-        // Thème forcé (clair ou sombre) dans les Réglages
-        super.attachBaseContext(Apparence.contexte(newBase))
+        // Thème forcé (clair ou sombre) et langue choisis dans les Réglages
+        super.attachBaseContext(Langue.contexte(Apparence.contexte(newBase)))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,20 +55,20 @@ class ReglageWidgetActivity : ComponentActivity() {
         // Même clé que dans Apparence : ce widget a-t-il déjà été réglé ?
         val dejaRegle = getSharedPreferences("apparence", MODE_PRIVATE).contains("fond_$numero")
         val fond = Apparence.fondWidget(this, numero)
-        val couleur = Apparence.couleurWidget(this, numero)
+        val couleurs = Apparence.couleursWidget(this, numero)
 
         setContent {
             ThemeAppli {
-                ReglageWidgetEcran(fond, couleur, dejaRegle) { f, c -> valider(f, c) }
+                ReglageWidgetEcran(fond, couleurs, dejaRegle, onRetour = { finish() }) { f, c -> valider(f, c) }
             }
         }
     }
 
     private fun resultat() = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, numero)
 
-    /** Enregistre le fond et la couleur, dessine le widget, puis rend la main à Android. */
-    private fun valider(fond: Apparence.Fond, couleur: String?) {
-        Apparence.ecrireWidget(this, numero, fond, couleur)
+    /** Enregistre le fond et les couleurs, dessine le widget, puis rend la main à Android. */
+    private fun valider(fond: Apparence.Fond, couleurs: List<Apparence.CouleurCuve>) {
+        Apparence.ecrireWidget(this, numero, fond, couleurs)
         RafraichirWorker.programmer(this)
         RafraichirWorker.maintenant(this)
         lifecycleScope.launch {

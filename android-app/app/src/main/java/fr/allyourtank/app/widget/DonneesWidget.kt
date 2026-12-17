@@ -20,10 +20,10 @@ class DonneesWidget(
     companion object {
         /** Les données du widget numéro « id » (numéro donné par Android). */
         fun lire(ctx: Context, id: Int): DonneesWidget =
-            lire(ctx, Apparence.fondWidget(ctx, id), Apparence.couleurWidget(ctx, id))
+            lire(ctx, Apparence.fondWidget(ctx, id), Apparence.couleursWidget(ctx, id))
 
-        /** Les données avec un fond et une couleur donnés (aperçu de l'écran du widget). */
-        fun lire(ctx: Context, fond: Apparence.Fond, couleur: String?): DonneesWidget {
+        /** Les données avec un fond et des couleurs donnés (aperçu de l'écran du widget). */
+        fun lire(ctx: Context, fond: Apparence.Fond, couleurs: List<Apparence.CouleurCuve>): DonneesWidget {
             val depot = Depot(ctx)
             val r = depot.reglages()
             return DonneesWidget(
@@ -31,7 +31,7 @@ class DonneesWidget(
                 etats = depot.etats(),
                 mini = r.echelleMin,
                 maxi = r.echelleMax,
-                style = StyleWidget.pour(ctx, fond, couleur),
+                style = StyleWidget.pour(ctx, fond, couleurs),
             )
         }
     }

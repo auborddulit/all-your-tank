@@ -9,6 +9,10 @@ import java.time.Instant
 
 /** Tests de EtatCuve (alerte, mesure ancienne) et de Format (textes affichés et envoyés). */
 class CuveTest {
+    init {
+        MotsDeTest.installer()
+    }
+
 
     private fun il_y_a(minutes: Long) = Instant.now().minusSeconds(minutes * 60).toString()
 

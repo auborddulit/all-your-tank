@@ -1,6 +1,8 @@
 package fr.allyourtank.app
 
 import android.content.Context
+import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.ModeTheme
 import fr.allyourtank.app.widget.WidgetCuves
 import java.time.Instant
 
@@ -52,34 +54,19 @@ class Depot(context: Context) {
 
     // ---------------------------------------------------------------- apparence et widgets
 
-    fun theme(): Apparence.Theme = Apparence.theme(ctx)
-    fun couleur(): String = Apparence.couleur(ctx)
-    fun fondWidgets(): Apparence.Fond = Apparence.fondParDefaut(ctx)
+    fun mode(): ModeTheme = Apparence.mode(ctx)
+    fun accent(): Accent = Apparence.accent(ctx)
+    fun langue(): Langue = Langue.choisie(ctx)
 
-    fun ecrireTheme(t: Apparence.Theme) {
-        Apparence.ecrireTheme(ctx, t)
+    // Le widget suit le mode du téléphone et a ses propres couleurs :
+    // le thème et l'accent de l'appli ne le changent pas.
+    fun ecrireMode(m: ModeTheme) = Apparence.ecrireMode(ctx, m)
+    fun ecrireAccent(a: Accent) = Apparence.ecrireAccent(ctx, a)
+
+    /** Change la langue, puis redessine les widgets (leurs textes changent). */
+    fun ecrireLangue(l: Langue) {
+        Langue.choisir(ctx, l)
         mettreAJourWidgets()
-    }
-
-    fun ecrireCouleur(id: String) {
-        Apparence.ecrireCouleur(ctx, id)
-        mettreAJourWidgets()
-    }
-
-    fun ecrireFondWidgets(f: Apparence.Fond) = Apparence.ecrireFondParDefaut(ctx, f)
-
-    /** Les couleurs d'accent proposées : Neutre, les couleurs fixes, puis celle du téléphone (Android 12+). */
-    fun couleursProposees(): List<OptionCouleur> = buildList {
-        add(OptionCouleur(Apparence.NEUTRE, "Neutre", Apparence.teinte(ctx, Apparence.NEUTRE, false), Apparence.teinte(ctx, Apparence.NEUTRE, true)))
-        Apparence.COULEURS.forEach { add(OptionCouleur(it.id, it.nom, it.clair, it.sombre)) }
-        if (Apparence.couleurTelephoneDispo) {
-            add(
-                OptionCouleur(
-                    Apparence.TELEPHONE, "Couleur du téléphone",
-                    Apparence.teinte(ctx, Apparence.TELEPHONE, false), Apparence.teinte(ctx, Apparence.TELEPHONE, true),
-                ),
-            )
-        }
     }
 
     /** Redessine tous les widgets posés (après un changement de réglage ou de données). */
@@ -97,8 +84,8 @@ class Depot(context: Context) {
     fun lire(): Map<String, Valeur> {
         val r = reglages()
         if (!r.complets) {
-            Cache.enregistrerErreur(ctx, PAS_DE_COMPTE)
-            throw ErreurLecture(PAS_DE_COMPTE)
+            Cache.enregistrerErreur(ctx, pasDeCompte())
+            throw ErreurLecture(pasDeCompte())
         }
         try {
             val feeds = AdafruitIO.lireFeeds(r.utilisateur, r.cle)
@@ -106,11 +93,11 @@ class Depot(context: Context) {
             Alertes.verifier(ctx, feeds)
             return feeds
         } catch (e: ErreurLecture) {
-            Cache.enregistrerErreur(ctx, e.message ?: "Erreur")
+            Cache.enregistrerErreur(ctx, e.message ?: Mots.t(R.string.erreur_lecture))
             throw e
         } catch (e: Exception) {
-            Cache.enregistrerErreur(ctx, "Lecture impossible")
-            throw ErreurLecture("Lecture impossible")
+            Cache.enregistrerErreur(ctx, Mots.t(R.string.erreur_lecture))
+            throw ErreurLecture(Mots.t(R.string.erreur_lecture))
         }
     }
 
@@ -129,19 +116,19 @@ class Depot(context: Context) {
         var temps = cacheHistorique.temperatures(n, periode)
         if (forcer || temps == null || !CacheHistorique.frais(temps.lu)) {
             try {
-                if (!r.complets) throw ErreurLecture(PAS_DE_COMPTE)
+                if (!r.complets) throw ErreurLecture(pasDeCompte())
                 val points = AdafruitIO.lireHistorique(r.utilisateur, r.cle, "cuve$n", periode)
                 temps = CacheHistorique.Temperatures(System.currentTimeMillis(), points)
                 cacheHistorique.enregistrerTemperatures(n, periode, temps)
             } catch (e: Exception) {
-                if (temps == null) throw (e as? ErreurLecture ?: ErreurLecture("Historique indisponible"))
+                if (temps == null) throw (e as? ErreurLecture ?: ErreurLecture(Mots.t(R.string.historique_indisponible)))
             }
         }
 
         var consignes = cacheHistorique.consignes(n)
         if (forcer || consignes == null || !CacheHistorique.frais(consignes.lu)) {
             try {
-                if (!r.complets) throw ErreurLecture(PAS_DE_COMPTE)
+                if (!r.complets) throw ErreurLecture(pasDeCompte())
                 consignes = CacheHistorique.Consignes(
                     System.currentTimeMillis(),
                     AdafruitIO.lireValeurs(r.utilisateur, r.cle, "cible-cuve$n"),
@@ -186,7 +173,7 @@ class Depot(context: Context) {
      */
     fun envoyerConsigne(n: Int, cible: Double, tolerance: Double) {
         val r = reglages()
-        if (!r.complets) throw ErreurLecture("Entrez d'abord votre compte dans les réglages")
+        if (!r.complets) throw ErreurLecture(Mots.t(R.string.erreur_compte_d_abord))
         val valeurs = linkedMapOf(
             "cible-cuve$n" to Format.envoi(cible),
             "fourchette-cuve$n" to Format.envoi(tolerance),
@@ -200,13 +187,14 @@ class Depot(context: Context) {
         } catch (e: Exception) {
             // Ce qui est parti est parti : le cache doit le refléter.
             if (envoyees.isNotEmpty()) Cache.mettreAJour(ctx, envoyees)
-            throw (e as? ErreurLecture ?: ErreurLecture("Envoi impossible"))
+            throw (e as? ErreurLecture ?: ErreurLecture(Mots.t(R.string.erreur_envoi)))
         }
         Cache.mettreAJour(ctx, valeurs)
         cacheHistorique.ajouterConsigne(n, Instant.now(), cible, tolerance)
     }
 
     companion object {
-        const val PAS_DE_COMPTE = "Ouvrez l'appli pour la régler"
+        /** Le message quand le compte Adafruit IO n'est pas encore entré. */
+        fun pasDeCompte(): String = Mots.t(R.string.erreur_pas_de_compte)
     }
 }

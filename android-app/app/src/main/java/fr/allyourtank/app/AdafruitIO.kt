@@ -24,7 +24,7 @@ object AdafruitIO {
      * (GET /api/v2/{utilisateur}/feeds). Renvoie : clé du feed → valeur.
      */
     fun lireFeeds(utilisateur: String, cle: String): Map<String, Valeur> {
-        val corps = lire(utilisateur, cle, "feeds", "Compte Adafruit IO introuvable")
+        val corps = lire(utilisateur, cle, "feeds", Mots.t(R.string.erreur_compte_introuvable))
         val feeds = JSONArray(corps)
         val resultat = mutableMapOf<String, Valeur>()
         for (i in 0 until feeds.length()) {
@@ -46,7 +46,7 @@ object AdafruitIO {
      */
     fun lireHistorique(utilisateur: String, cle: String, feed: String, periode: Periode): List<Point> {
         val chemin = "feeds/$feed/data/chart?hours=${periode.heures}&resolution=${periode.resolution}"
-        return LectureJson.chart(lire(utilisateur, cle, chemin, "Feed $feed introuvable sur Adafruit IO"))
+        return LectureJson.chart(lire(utilisateur, cle, chemin, Mots.t(R.string.erreur_feed_introuvable, feed)))
     }
 
     /**
@@ -55,7 +55,7 @@ object AdafruitIO {
      */
     fun lireValeurs(utilisateur: String, cle: String, feed: String, limite: Int = 100): List<Point> {
         val chemin = "feeds/$feed/data?limit=$limite"
-        return LectureJson.donnees(lire(utilisateur, cle, chemin, "Feed $feed introuvable sur Adafruit IO"))
+        return LectureJson.donnees(lire(utilisateur, cle, chemin, Mots.t(R.string.erreur_feed_introuvable, feed)))
     }
 
     /**
@@ -74,14 +74,14 @@ object AdafruitIO {
             val code = try {
                 connexion.responseCode
             } catch (e: UnknownHostException) {
-                throw ErreurLecture("Pas de connexion internet")
+                throw ErreurLecture(Mots.t(R.string.erreur_pas_de_connexion))
             }
             when (code) {
                 200 -> {}
-                401, 403 -> throw ErreurLecture("Nom d'utilisateur ou clé Adafruit IO incorrects")
+                401, 403 -> throw ErreurLecture(Mots.t(R.string.erreur_identifiants))
                 404 -> throw ErreurLecture(introuvable)
-                429 -> throw ErreurLecture("Trop de demandes, réessayez dans une minute")
-                else -> throw ErreurLecture("Adafruit IO a répondu : erreur $code")
+                429 -> throw ErreurLecture(Mots.t(R.string.erreur_trop_de_demandes))
+                else -> throw ErreurLecture(Mots.t(R.string.erreur_code, code))
             }
             return connexion.inputStream.bufferedReader().use { it.readText() }
         } finally {
@@ -107,14 +107,14 @@ object AdafruitIO {
             try {
                 connexion.outputStream.use { it.write(corps.toByteArray(Charsets.UTF_8)) }
             } catch (e: UnknownHostException) {
-                throw ErreurLecture("Pas de connexion internet")
+                throw ErreurLecture(Mots.t(R.string.erreur_pas_de_connexion))
             }
             when (val code = connexion.responseCode) {
                 200, 201 -> {}
-                401, 403 -> throw ErreurLecture("Nom d'utilisateur ou clé Adafruit IO incorrects")
-                404 -> throw ErreurLecture("Feed $feed introuvable sur Adafruit IO")
-                429 -> throw ErreurLecture("Trop d'envois, réessayez dans une minute")
-                else -> throw ErreurLecture("Adafruit IO a répondu : erreur $code")
+                401, 403 -> throw ErreurLecture(Mots.t(R.string.erreur_identifiants))
+                404 -> throw ErreurLecture(Mots.t(R.string.erreur_feed_introuvable, feed))
+                429 -> throw ErreurLecture(Mots.t(R.string.erreur_trop_d_envois))
+                else -> throw ErreurLecture(Mots.t(R.string.erreur_code, code))
             }
         } finally {
             connexion.disconnect()

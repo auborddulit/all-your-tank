@@ -24,12 +24,12 @@ data class EtatCuve(
 
     /** Texte court pour le widget. */
     fun detail(): String = when {
-        temp == null -> "pas de mesure"
-        ancienne -> "il y a ${Format.duree(minutes!!)}"
-        chaud -> "Trop chaud"
-        froid -> "Trop froid"
-        reglee -> "${Format.court(cible!!)} ±${Format.court(fourchette!!)}"
-        else -> "cible non réglée"
+        temp == null -> Mots.t(R.string.widget_pas_de_mesure)
+        ancienne -> Mots.t(R.string.widget_il_y_a, Format.duree(minutes!!))
+        chaud -> Mots.t(R.string.trop_chaud)
+        froid -> Mots.t(R.string.trop_froid)
+        reglee -> Mots.t(R.string.valeur_tolerance, Format.court(cible!!), Format.court(fourchette!!))
+        else -> Mots.t(R.string.widget_cible_non_reglee)
     }
 
     companion object {
@@ -55,16 +55,16 @@ data class EtatCuve(
 object Format {
     private fun entier(v: Double) = abs(v - v.roundToLong()) < 0.05
 
-    /** 19.0 → "19" ; 18.5 → "18,5" (pour l'affichage) */
+    /** 19.0 → "19" ; 18.5 → "18,5" (pour l'affichage, « 18.5 » en anglais) */
     fun court(v: Double): String =
-        if (entier(v)) v.roundToLong().toString() else String.format(Locale.FRANCE, "%.1f", v)
+        if (entier(v)) v.roundToLong().toString() else String.format(Mots.locale, "%.1f", v)
 
     /** 19.0 → "19" ; 18.5 → "18.5" (pour l'envoi à Adafruit IO et au boîtier) */
     fun envoi(v: Double): String =
         if (entier(v)) v.roundToLong().toString() else String.format(Locale.US, "%.1f", v)
 
-    /** 18.66 → "18,7" */
-    fun temp(v: Double): String = String.format(Locale.FRANCE, "%.1f", v)
+    /** 18.66 → "18,7" (« 18.7 » en anglais) */
+    fun temp(v: Double): String = String.format(Mots.locale, "%.1f", v)
 
     /**
      * Écart signé, une décimale, avec un vrai signe moins :
@@ -80,9 +80,9 @@ object Format {
     }
 
     fun duree(minutes: Long): String = when {
-        minutes < 60 -> "$minutes min"
-        minutes < 48 * 60 -> "${minutes / 60} h"
-        else -> "${minutes / (24 * 60)} jours"
+        minutes < 60 -> Mots.t(R.string.duree_minutes, minutes)
+        minutes < 48 * 60 -> Mots.t(R.string.duree_heures, minutes / 60)
+        else -> Mots.t(R.string.duree_jours, minutes / (24 * 60))
     }
 
     /** Lit un nombre tapé à la main : « 18,5 » ou « 18.5 ». */

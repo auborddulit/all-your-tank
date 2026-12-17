@@ -5,7 +5,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import java.time.temporal.ChronoUnit
 
 /*
@@ -27,7 +26,7 @@ object TextesCuves {
     /** « 40 s », « 25 min », « 3 h »… */
     fun age(duree: Duration): String {
         val s = duree.seconds.coerceAtLeast(0)
-        return if (s < 60) "$s s" else Format.duree(s / 60)
+        return if (s < 60) Mots.t(R.string.duree_secondes, s) else Format.duree(s / 60)
     }
 
     /**
@@ -43,11 +42,11 @@ object TextesCuves {
         maintenant: Instant,
         zone: ZoneId = ZoneId.systemDefault(),
     ): Ligne {
-        if (!compteRegle) return Ligne("Touchez Réglages pour entrer votre compte Adafruit IO", Ton.ATTENUE)
+        if (!compteRegle) return Ligne(Mots.t(R.string.etat_sans_compte), Ton.ATTENUE)
         if (erreur != null) {
             return if (heureLecture > 0) {
                 val heure = HEURE.format(Instant.ofEpochMilli(heureLecture).atZone(zone))
-                Ligne("Hors ligne · dernières valeurs de $heure", Ton.ATTENUE)
+                Ligne(Mots.t(R.string.etat_hors_ligne, heure), Ton.ATTENUE)
             } else {
                 Ligne(erreur, Ton.ATTENUE)
             }
@@ -55,49 +54,49 @@ object TextesCuves {
         val connues = etats.filter { it.minutes != null }
         if (connues.isNotEmpty() && connues.all { it.ancienne }) {
             val minutes = connues.minOf { it.minutes!! }
-            return Ligne("Le boîtier n'envoie plus rien depuis ${Format.duree(minutes)}", Ton.ALERTE)
+            return Ligne(Mots.t(R.string.etat_boitier_muet, Format.duree(minutes)), Ton.ALERTE)
         }
-        if (derniereMesure == null) return Ligne("En attente des premières mesures", Ton.ATTENUE)
-        return Ligne("Boîtier en ligne · relevé il y a ${age(Duration.between(derniereMesure, maintenant))}", Ton.NORMAL)
+        if (derniereMesure == null) return Ligne(Mots.t(R.string.etat_attente), Ton.ATTENUE)
+        return Ligne(Mots.t(R.string.etat_en_ligne, age(Duration.between(derniereMesure, maintenant))), Ton.NORMAL)
     }
 
     /** La ligne d'état d'une carte : « ✓ Dans la cible · +0,3 », « ▲ Trop chaud · +1,4 »… */
     fun etatCuve(e: EtatCuve): Ligne = when {
-        e.temp == null -> Ligne("Pas encore de mesure", Ton.ATTENUE)
-        !e.surveillee -> Ligne("Non surveillée", Ton.ATTENUE)
-        e.ancienne -> Ligne("Sonde muette depuis ${Format.duree(e.minutes!!)}", Ton.ATTENUE)
-        e.cible == null || e.fourchette == null -> Ligne("Cible non réglée", Ton.ATTENUE)
-        e.chaud -> Ligne("▲ Trop chaud · ${Format.ecart(e.temp - e.cible)}", Ton.ALERTE)
-        e.froid -> Ligne("▼ Trop froid · ${Format.ecart(e.temp - e.cible)}", Ton.FROID)
-        else -> Ligne("✓ Dans la cible · ${Format.ecart(e.temp - e.cible)}", Ton.NORMAL)
+        e.temp == null -> Ligne(Mots.t(R.string.cuve_pas_de_mesure), Ton.ATTENUE)
+        !e.surveillee -> Ligne(Mots.t(R.string.cuve_non_surveillee), Ton.ATTENUE)
+        e.ancienne -> Ligne(Mots.t(R.string.cuve_sonde_muette, Format.duree(e.minutes!!)), Ton.ATTENUE)
+        e.cible == null || e.fourchette == null -> Ligne(Mots.t(R.string.cuve_cible_non_reglee), Ton.ATTENUE)
+        e.chaud -> Ligne(Mots.t(R.string.cuve_trop_chaud, Format.ecart(e.temp - e.cible)), Ton.ALERTE)
+        e.froid -> Ligne(Mots.t(R.string.cuve_trop_froid, Format.ecart(e.temp - e.cible)), Ton.FROID)
+        else -> Ligne(Mots.t(R.string.cuve_dans_la_cible, Format.ecart(e.temp - e.cible)), Ton.NORMAL)
     }
 
     /** « Cible 21 ±1 · Repos diacétyle » (nom seulement si un préréglage correspond exactement). */
     fun consigne(e: EtatCuve, prereglages: List<Prereglage>): String {
         val cible = e.cible ?: return ""
-        val tol = e.fourchette ?: return "Cible ${Format.court(cible)}"
+        val tol = e.fourchette ?: return Mots.t(R.string.cible_seule, Format.court(cible))
         // Non surveillée : la ligne d'état le dit déjà, pas de « ±99 »
-        if (!e.surveillee) return "Cible ${Format.court(cible)}"
-        val texte = "Cible ${Format.court(cible)} ±${Format.court(tol)}"
+        if (!e.surveillee) return Mots.t(R.string.cible_seule, Format.court(cible))
+        val texte = Mots.t(R.string.cible_tolerance, Format.court(cible), Format.court(tol))
         val p = prereglageCorrespondant(prereglages, cible, tol) ?: return texte
-        return "$texte · ${p.nom}"
+        return Mots.t(R.string.cible_prereglage, texte, p.nom)
     }
 
     /** Pour les lecteurs d'écran : « IPA : 22,4 °C, trop chaud, tolérance 20 à 22 °C ». */
     fun descriptionCadran(nom: String, e: EtatCuve): String {
-        if (e.temp == null) return "$nom : pas de mesure"
+        if (e.temp == null) return Mots.t(R.string.cadran_pas_de_mesure, nom)
         val etat = when {
-            !e.surveillee -> "non surveillée"
-            e.ancienne -> "mesure d'il y a ${Format.duree(e.minutes!!)}"
-            e.chaud -> "trop chaud"
-            e.froid -> "trop froid"
-            e.cible == null || e.fourchette == null -> "cible non réglée"
-            else -> "dans la cible"
+            !e.surveillee -> Mots.t(R.string.cadran_non_surveillee)
+            e.ancienne -> Mots.t(R.string.cadran_mesure_ancienne, Format.duree(e.minutes!!))
+            e.chaud -> Mots.t(R.string.cadran_trop_chaud)
+            e.froid -> Mots.t(R.string.cadran_trop_froid)
+            e.cible == null || e.fourchette == null -> Mots.t(R.string.cadran_cible_non_reglee)
+            else -> Mots.t(R.string.cadran_dans_la_cible)
         }
         val tolerance = if (e.cible != null && e.fourchette != null && e.surveillee) {
-            ", tolérance ${Format.court(e.cible - e.fourchette)} à ${Format.court(e.cible + e.fourchette)} °C"
+            Mots.t(R.string.cadran_tolerance, Format.court(e.cible - e.fourchette), Format.court(e.cible + e.fourchette))
         } else ""
-        return "$nom : ${Format.temp(e.temp)} °C, $etat$tolerance"
+        return Mots.t(R.string.cadran_description, nom, Format.temp(e.temp), etat, tolerance)
     }
 
     // ---------------------------------------------------------------- détail
@@ -108,19 +107,20 @@ object TextesCuves {
         val haut = e.cible + e.fourchette
         val bas = e.cible - e.fourchette
         return when {
-            e.temp > haut -> Ligne("${Format.ecart(e.temp - haut)} °C au-dessus de la tolérance (${Format.court(haut)})", Ton.ALERTE)
-            e.temp < bas -> Ligne("${Format.temp(bas - e.temp)} °C en dessous de la tolérance (${Format.court(bas)})", Ton.FROID)
+            e.temp > haut -> Ligne(Mots.t(R.string.detail_au_dessus, Format.ecart(e.temp - haut), Format.court(haut)), Ton.ALERTE)
+            e.temp < bas -> Ligne(Mots.t(R.string.detail_en_dessous, Format.temp(bas - e.temp), Format.court(bas)), Ton.FROID)
             else -> null
         }
     }
 
     /** « 7 h » ou « 7 h 05 ». */
     fun heureMinutes(t: ZonedDateTime): String =
-        if (t.minute == 0) "${t.hour} h" else "${t.hour} h ${String.format(Locale.ROOT, "%02d", t.minute)}"
+        if (t.minute == 0) heure(t) else Mots.t(R.string.heure_minutes, t.hour, t.minute)
 
-    private val JOUR_SEMAINE = DateTimeFormatter.ofPattern("EEEE", Locale.FRANCE)
-    private val JOUR_MOIS = DateTimeFormatter.ofPattern("d MMM", Locale.FRANCE)
-    private val JOUR_COURT = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
+    // Noms des jours et des mois dans la langue des textes (« jeudi », « Thursday »)
+    private fun jourSemaine(t: ZonedDateTime) = DateTimeFormatter.ofPattern("EEEE", Mots.locale).format(t)
+    private fun jourMois(t: ZonedDateTime) = DateTimeFormatter.ofPattern(Mots.t(R.string.format_jour_mois), Mots.locale).format(t)
+    private fun jourCourt(t: ZonedDateTime) = DateTimeFormatter.ofPattern("EEE", Mots.locale).format(t)
 
     /** « Depuis 7 h ce matin », « Depuis hier, 18 h », « Depuis lundi, 9 h », « Depuis le 20 nov. ». */
     fun depuis(quand: Instant, maintenant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
@@ -130,13 +130,13 @@ object TextesCuves {
         val h = heureMinutes(t)
         return when {
             jours <= 0L -> when {
-                t.hour < 12 -> "Depuis $h ce matin"
-                t.hour < 18 -> "Depuis $h cet après-midi"
-                else -> "Depuis $h ce soir"
+                t.hour < 12 -> Mots.t(R.string.depuis_matin, h)
+                t.hour < 18 -> Mots.t(R.string.depuis_apres_midi, h)
+                else -> Mots.t(R.string.depuis_soir, h)
             }
-            jours == 1L -> "Depuis hier, $h"
-            jours < 7L -> "Depuis ${JOUR_SEMAINE.format(t)}, $h"
-            else -> "Depuis le ${JOUR_MOIS.format(t)}"
+            jours == 1L -> Mots.t(R.string.depuis_hier, h)
+            jours < 7L -> Mots.t(R.string.depuis_jour, jourSemaine(t), h)
+            else -> Mots.t(R.string.depuis_date, jourMois(t))
         }
     }
 
@@ -145,15 +145,15 @@ object TextesCuves {
         val t = p.debut.atZone(zone)
         val quand = when (periode) {
             Periode.H6, Periode.H24 -> heureMinutes(t)
-            Periode.J7 -> "${JOUR_COURT.format(t)} ${t.hour} h"
-            Periode.J30 -> JOUR_MOIS.format(t)
+            Periode.J7 -> Mots.t(R.string.jour_heure, jourCourt(t), heure(t))
+            Periode.J30 -> jourMois(t)
         }
         val quoi = when {
-            ReglageConsigne.sansSurveillance(p.tolerance) -> "Non surveillée"
+            ReglageConsigne.sansSurveillance(p.tolerance) -> Mots.t(R.string.cuve_non_surveillee)
             else -> prereglageCorrespondant(prereglages, p.cible, p.tolerance)?.nom
-                ?: "${Format.court(p.cible)} ±${Format.court(p.tolerance)}"
+                ?: Mots.t(R.string.valeur_tolerance, Format.court(p.cible), Format.court(p.tolerance))
         }
-        return "$quand · $quoi"
+        return Mots.t(R.string.quand_quoi, quand, quoi)
     }
 
     // ---------------------------------------------------------------- widget
@@ -171,19 +171,23 @@ object TextesCuves {
 
     /** La ligne sous le cadran du widget moyen : « 19 ±1 », « ▲ CHAUD +1,4 », « il y a 25 min »… */
     fun widgetLigne(e: EtatCuve): Ligne = when {
-        e.temp == null -> Ligne("pas de mesure", Ton.ATTENUE)
-        !e.surveillee -> Ligne("non surveillée", Ton.ATTENUE)
-        e.ancienne -> Ligne("il y a ${Format.duree(e.minutes!!)}", Ton.ATTENUE)
-        e.cible == null || e.fourchette == null -> Ligne("cible non réglée", Ton.ATTENUE)
-        e.chaud -> Ligne("▲ CHAUD ${Format.ecart(e.temp - e.cible)}", Ton.ALERTE)
-        e.froid -> Ligne("▼ FROID ${Format.ecart(e.temp - e.cible)}", Ton.FROID)
-        else -> Ligne("${Format.court(e.cible)} ±${Format.court(e.fourchette)}", Ton.NORMAL)
+        e.temp == null -> Ligne(Mots.t(R.string.widget_pas_de_mesure), Ton.ATTENUE)
+        !e.surveillee -> Ligne(Mots.t(R.string.widget_non_surveillee), Ton.ATTENUE)
+        e.ancienne -> Ligne(Mots.t(R.string.widget_il_y_a, Format.duree(e.minutes!!)), Ton.ATTENUE)
+        e.cible == null || e.fourchette == null -> Ligne(Mots.t(R.string.widget_cible_non_reglee), Ton.ATTENUE)
+        e.chaud -> Ligne(Mots.t(R.string.widget_chaud, Format.ecart(e.temp - e.cible)), Ton.ALERTE)
+        e.froid -> Ligne(Mots.t(R.string.widget_froid, Format.ecart(e.temp - e.cible)), Ton.FROID)
+        else -> Ligne(Mots.t(R.string.valeur_tolerance, Format.court(e.cible), Format.court(e.fourchette)), Ton.NORMAL)
     }
 
-    /** « de l'IPA », « de Blonde » : élision devant une voyelle ou un h. */
+    /**
+     * « de l'IPA », « de Blonde » : élision devant une voyelle ou un h
+     * (en anglais : « for IPA »).
+     */
     fun deNom(nom: String): String {
-        val premiere = nom.trim().firstOrNull()?.lowercaseChar() ?: return "de $nom"
-        return if (premiere in "aàâeéèêiîoôuyh") "de l'$nom" else "de $nom"
+        val premiere = nom.trim().firstOrNull()?.lowercaseChar()
+        val elision = premiere != null && premiere in "aàâeéèêiîoôuyh"
+        return Mots.t(if (elision) R.string.de_nom_elide else R.string.de_nom, nom)
     }
 
     // ---------------------------------------------------------------- axe des temps
@@ -200,7 +204,7 @@ object TextesCuves {
     }
 
     /** « 13 h » */
-    fun heure(t: ZonedDateTime): String = "${t.hour} h"
+    fun heure(t: ZonedDateTime): String = Mots.t(R.string.heure_ronde, t.hour)
 
     /** Un repère vertical et son étiquette. */
     data class Repere(val quand: ZonedDateTime, val texte: String)
@@ -219,12 +223,12 @@ object TextesCuves {
         Periode.J7 -> {
             val minuit = maintenant.truncatedTo(ChronoUnit.DAYS)
             val reperes = (0L..7L).map { minuit.minusDays(7 - it) }
-            AxeTemps(reperes.first(), reperes.map { Repere(it, JOUR_COURT.format(it)) })
+            AxeTemps(reperes.first(), reperes.map { Repere(it, jourCourt(it)) })
         }
         Periode.J30 -> {
             val minuit = maintenant.truncatedTo(ChronoUnit.DAYS)
             val reperes = (0L..4L).map { minuit.minusDays(28 - 7 * it) }
-            AxeTemps(minuit.minusDays(30), reperes.map { Repere(it, JOUR_MOIS.format(it)) })
+            AxeTemps(minuit.minusDays(30), reperes.map { Repere(it, jourMois(it)) })
         }
     }
 

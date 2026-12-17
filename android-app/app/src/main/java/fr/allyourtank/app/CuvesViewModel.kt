@@ -1,6 +1,8 @@
 package fr.allyourtank.app
 
 import android.app.Application
+import io.github.auborddulit.kit.Accent
+import io.github.auborddulit.kit.ModeTheme
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +30,8 @@ sealed interface Ecran {
     data object Accueil : Ecran
     data class Detail(val n: Int) : Ecran   // n = 1, 2 ou 3
     data object Reglages : Ecran
+    data object APropos : Ecran          // ouvert depuis les réglages
+    data object QuoiDeNeuf : Ecran       // ouvert depuis À propos
 }
 
 /** La courbe d'une cuve : en chargement, prête, ou indisponible. */
@@ -108,11 +112,27 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
         if (e is Ecran.Detail) choisirPeriode(e.n, _detail.value.periode)
     }
 
-    /** Bouton retour : du détail vers l'accueil. Renvoie false s'il n'y a rien à faire. */
+    /**
+     * Bouton retour : Quoi de neuf → À propos → Réglages → accueil, et du
+     * détail vers l'accueil. Renvoie false s'il n'y a rien à faire.
+     * Revenir aux réglages garde ce qui y était tapé.
+     */
     fun retour(): Boolean {
-        if (_ecran.value == Ecran.Accueil) return false
-        _ecran.value = Ecran.Accueil
+        _ecran.value = when (_ecran.value) {
+            Ecran.Accueil -> return false
+            Ecran.QuoiDeNeuf -> Ecran.APropos
+            Ecran.APropos -> Ecran.Reglages
+            else -> Ecran.Accueil
+        }
         return true
+    }
+
+    fun ouvrirAPropos() {
+        _ecran.value = Ecran.APropos
+    }
+
+    fun ouvrirQuoiDeNeuf() {
+        _ecran.value = Ecran.QuoiDeNeuf
     }
 
     // ---------------------------------------------------------------- accueil
@@ -190,9 +210,9 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 Courbe.Prete(depot.historique(n, periode, forcer))
             } catch (e: ErreurLecture) {
-                Courbe.Indisponible(e.message ?: "Historique indisponible")
+                Courbe.Indisponible(e.message ?: Mots.t(R.string.historique_indisponible))
             } catch (e: Exception) {
-                Courbe.Indisponible("Historique indisponible")
+                Courbe.Indisponible(Mots.t(R.string.historique_indisponible))
             }
         }
 
@@ -238,7 +258,7 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
                 withContext(Dispatchers.IO) { depot.envoyerConsigne(n, cible, tolerance) }
                 Envoi.Reussi
             } catch (e: ErreurLecture) {
-                Envoi.Echec(e.message ?: "Envoi impossible")
+                Envoi.Echec(e.message ?: Mots.t(R.string.erreur_envoi))
             }
             afficherCache()
             // La bande de tolérance du détail doit montrer la nouvelle consigne
@@ -258,10 +278,9 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
     /** Ouvre les Réglages, remplis avec ce qui est enregistré. */
     fun ouvrirReglages() {
         _reglages.value = Formulaire.depuis(depot.reglages(), depot.prereglages()).copy(
-            theme = depot.theme(),
-            couleur = depot.couleur(),
-            fondWidgets = depot.fondWidgets(),
-            couleurs = depot.couleursProposees(),
+            mode = depot.mode(),
+            accent = depot.accent(),
+            langue = depot.langue(),
         )
         _ecran.value = Ecran.Reglages
     }
@@ -285,17 +304,17 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
 
         if (!r.complets) {
             _reglages.update {
-                it.copy(message = "Enregistré. Indiquez votre nom d'utilisateur et votre clé Adafruit IO.$avertissements")
+                it.copy(message = Mots.t(R.string.reglages_enregistre_sans_compte) + avertissements)
             }
             return
         }
-        _reglages.update { it.copy(enCours = true, message = "Connexion à Adafruit IO…") }
+        _reglages.update { it.copy(enCours = true, message = Mots.t(R.string.reglages_connexion)) }
         viewModelScope.launch {
             val message = try {
                 val feeds = withContext(Dispatchers.IO) { depot.lire() }
                 val n = (1..NB_CUVES).count { feeds["cuve$it"] != null }
-                if (n == 0) "Connexion réussie, mais aucun feed cuve1, cuve2 ou cuve3 sur ce compte."
-                else "✓ Enregistré, connexion réussie ($n cuve(s) trouvée(s))."
+                if (n == 0) Mots.t(R.string.reglages_aucun_feed)
+                else Mots.p(R.plurals.reglages_reussi, n, n)
             } catch (e: ErreurLecture) {
                 "✗ " + e.message
             }
@@ -307,20 +326,20 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Thème, couleur d'accent, fond des nouveaux widgets : appliqués tout de suite. */
-    fun choisirTheme(t: Apparence.Theme) {
-        depot.ecrireTheme(t)
-        _reglages.update { it.copy(theme = t) }
+    /** Thème, couleur d'accent et langue : appliqués tout de suite (l'écran est ensuite redessiné). */
+    fun choisirMode(m: ModeTheme) {
+        depot.ecrireMode(m)
+        _reglages.update { it.copy(mode = m) }
     }
 
-    fun choisirCouleur(id: String) {
-        depot.ecrireCouleur(id)
-        _reglages.update { it.copy(couleur = id) }
+    fun choisirAccent(a: Accent) {
+        depot.ecrireAccent(a)
+        _reglages.update { it.copy(accent = a) }
     }
 
-    fun choisirFondWidgets(f: Apparence.Fond) {
-        depot.ecrireFondWidgets(f)
-        _reglages.update { it.copy(fondWidgets = f) }
+    fun choisirLangue(l: Langue) {
+        depot.ecrireLangue(l)
+        _reglages.update { it.copy(langue = l) }
     }
 
     /** L'écran a montré le résultat de l'envoi : on revient au repos. */

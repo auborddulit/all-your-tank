@@ -44,8 +44,8 @@ object Alertes {
             val minutes = connues.minOf { it.minutes!! }
             signaler(ctx, ID_BOITIER, Type.BOITIER, null) { rappel, _ ->
                 Texte(
-                    if (rappel) "Le boîtier n'envoie toujours rien" else "Le boîtier n'envoie plus rien",
-                    "Aucune mesure depuis ${Format.duree(minutes)}. Courant ou WiFi coupé ?",
+                    Mots.t(if (rappel) R.string.alerte_boitier_rappel else R.string.alerte_boitier),
+                    Mots.t(R.string.alerte_boitier_detail, Format.duree(minutes)),
                 )
             }
             // Pas la peine d'annoncer aussi chaque cuve : c'est le boîtier.
@@ -67,17 +67,22 @@ object Alertes {
             signaler(ctx, i, type, i) { rappel, depuis ->
                 when (type) {
                     Type.SONDE -> Texte(
-                        if (rappel) "$nom : la sonde ne mesure toujours plus" else "$nom : la sonde ne mesure plus",
-                        "Dernière mesure il y a ${Format.duree(e.minutes!!)}. " +
-                            "Les autres cuves vont bien : vérifiez le câble de cette sonde.",
+                        Mots.t(if (rappel) R.string.alerte_sonde_rappel else R.string.alerte_sonde, nom),
+                        Mots.t(R.string.alerte_sonde_detail, Format.duree(e.minutes!!)),
                     )
                     else -> {
-                        val sens = if (type == Type.CHAUD) "trop chaude" else "trop froide"
-                        val consigne = "cible ${Format.court(e.cible!!)} ± ${Format.court(e.fourchette!!)} °C"
+                        val titre = when {
+                            type == Type.CHAUD && rappel -> R.string.alerte_chaude_rappel
+                            type == Type.CHAUD -> R.string.alerte_chaude
+                            rappel -> R.string.alerte_froide_rappel
+                            else -> R.string.alerte_froide
+                        }
+                        val cible = Format.court(e.cible!!)
+                        val tol = Format.court(e.fourchette!!)
                         Texte(
-                            "$nom ${if (rappel) "toujours " else ""}$sens : ${Format.temp(e.temp!!)} °C",
-                            if (rappel) "Hors tolérance depuis ${Format.duree(depuis)} · $consigne."
-                            else "${consigne.replaceFirstChar { it.uppercase() }}. Touchez pour ouvrir la cuve.",
+                            Mots.t(titre, nom, Format.temp(e.temp!!)),
+                            if (rappel) Mots.t(R.string.alerte_hors_tolerance_rappel, Format.duree(depuis), cible, tol)
+                            else Mots.t(R.string.alerte_hors_tolerance, cible, tol),
                         )
                     }
                 }
@@ -113,7 +118,7 @@ object Alertes {
         )
         val n = Notification.Builder(ctx, CANAL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor(Apparence.teinte(ctx, Apparence.couleur(ctx), Apparence.nuit(ctx)))
+            .setColor(Apparence.teinte(ctx, Apparence.accent(ctx), Apparence.nuit(ctx)))
             .setContentTitle(t.titre)
             .setContentText(t.detail)
             .setStyle(Notification.BigTextStyle().bigText(t.detail))
@@ -146,8 +151,9 @@ object Alertes {
 
     /** Le « canal » Android : c'est lui qui suit les réglages de son, vibration et pop-up. */
     fun creerCanal(ctx: Context) {
-        val canal = NotificationChannel(CANAL, "Alertes des cuves", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Cuve hors tolérance, sonde en erreur, boîtier silencieux"
+        // Nom et description dans la langue de l'appli (mis à jour si elle change)
+        val canal = NotificationChannel(CANAL, Mots.t(R.string.canal_alertes), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = Mots.t(R.string.canal_alertes_description)
         }
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
     }

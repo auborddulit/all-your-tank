@@ -75,9 +75,9 @@ object Tendance {
 
     /** « Stable sur 3 h », « En hausse : +1,4 °C en 3 h », « En baisse : −0,9 °C en 3 h ». */
     fun texte(ecart: Double): String = when {
-        abs(ecart) < SEUIL_STABLE -> "Stable sur 3 h"
-        ecart > 0 -> "En hausse : ${Format.ecart(ecart)} °C en 3 h"
-        else -> "En baisse : ${Format.ecart(ecart)} °C en 3 h"
+        abs(ecart) < SEUIL_STABLE -> Mots.t(R.string.tendance_stable)
+        ecart > 0 -> Mots.t(R.string.tendance_hausse, Format.ecart(ecart))
+        else -> Mots.t(R.string.tendance_baisse, Format.ecart(ecart))
     }
 }
 
