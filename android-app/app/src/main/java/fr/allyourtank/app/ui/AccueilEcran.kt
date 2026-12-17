@@ -30,7 +30,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -97,14 +97,8 @@ fun AccueilEcran(
         }
     }
 
-    // Tirer vers le bas pour actualiser
+    // Tirer vers le bas pour actualiser : le rond tourne tant que la lecture dure
     val tirer = rememberPullToRefreshState()
-    if (tirer.isRefreshing) {
-        LaunchedEffect(true) { onActualiser() }
-    }
-    LaunchedEffect(etat.actualisation) {
-        if (!etat.actualisation) tirer.endRefresh()
-    }
 
     Column(
         Modifier
@@ -144,7 +138,21 @@ fun AccueilEcran(
 
         // Les cartes
         // clipToBounds : le rond « tirer pour actualiser » reste caché sous la ligne d'état
-        Box(Modifier.fillMaxSize().clipToBounds().nestedScroll(tirer.nestedScrollConnection)) {
+        PullToRefreshBox(
+            isRefreshing = etat.actualisation,
+            onRefresh = onActualiser,
+            modifier = Modifier.fillMaxSize().clipToBounds(),
+            state = tirer,
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = tirer,
+                    isRefreshing = etat.actualisation,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    containerColor = c.carte,
+                    color = c.encre,
+                )
+            },
+        ) {
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp),
@@ -154,12 +162,6 @@ fun AccueilEcran(
                     CarteAccueil(carte, etat, onClick = { onOuvrirCuve(carte.n) })
                 }
             }
-            PullToRefreshContainer(
-                state = tirer,
-                modifier = Modifier.align(Alignment.TopCenter),
-                containerColor = c.carte,
-                contentColor = c.encre,
-            )
         }
     }
 }

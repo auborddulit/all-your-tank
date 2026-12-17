@@ -89,11 +89,14 @@ kotlin {
 }
 
 dependencies {
+    // Kit graphisme commun : thème, couleurs, police du nom, composants (apporte aussi kit-base).
+    implementation(project(":kit-compose"))
+
     implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     // Compose. La « BOM » fixe d'un coup des versions compatibles entre elles :
-    // 2024.06.00 (Compose 1.6.8, Material 3 1.2.1), inchangée pour l'instant.
-    val compose = platform("androidx.compose:compose-bom:2024.06.00")
+    // 2025.05.01 (Compose 1.8, Material 3 1.3), la même que le kit graphisme.
+    val compose = platform("androidx.compose:compose-bom:2025.05.01")
     implementation(compose)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
