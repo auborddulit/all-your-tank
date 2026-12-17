@@ -1,6 +1,9 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")   // compilateur Compose (Kotlin 2)
 }
 
 // Numéro de version : celui de la fabrication GitHub, pour que chaque nouvelle
@@ -9,7 +12,9 @@ val numeroVersion = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
 android {
     namespace = "fr.allyourtank.app"
-    compileSdk = 34
+    // Compilé avec Android 36 (celui que demande le kit graphisme). targetSdk reste 34 :
+    // le monter changerait le comportement de l'appli sur les téléphones récents.
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "fr.allyourtank.app"
@@ -57,18 +62,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
 
     // Jetpack Compose : l'interface est décrite en Kotlin au lieu de fichiers XML.
-    // Le compilateur Compose 1.5.14 est celui qui va avec Kotlin 1.9.24
-    // (voir https://developer.android.com/jetpack/androidx/releases/compose-kotlin).
+    // Le compilateur Compose vient du plugin org.jetbrains.kotlin.plugin.compose.
     buildFeatures {
         compose = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
     }
     packaging {
         resources {
@@ -84,12 +82,17 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     // Compose. La « BOM » fixe d'un coup des versions compatibles entre elles :
-    // 2024.06.00 (Compose 1.6.8, Material 3 1.2.1) est la dernière qui se
-    // contente de compileSdk 34 et qui marche avec Kotlin 1.9.24.
+    // 2024.06.00 (Compose 1.6.8, Material 3 1.2.1), inchangée pour l'instant.
     val compose = platform("androidx.compose:compose-bom:2024.06.00")
     implementation(compose)
     implementation("androidx.compose.ui:ui")
@@ -104,7 +107,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     // Le widget, écrit avec Jetpack Glance (Compose pour les widgets).
-    // 1.1.0 est la dernière version qui se contente de compileSdk 34.
+    // 1.1.0, inchangée pour l'instant.
     implementation("androidx.glance:glance-appwidget:1.1.0")
     // Mémoire de chaque widget (Glance l'utilise déjà ; nommée ici car le code s'en sert)
     implementation("androidx.datastore:datastore-preferences-core:1.0.0")
