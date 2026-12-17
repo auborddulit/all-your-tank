@@ -507,6 +507,35 @@ void gererConnexion(unsigned long now) {
   enLigne = reseauPret() && etatAio >= AIO_CONNECTED;
   if (enLigne) io.run();                       // garde la connexion Adafruit IO en vie
   if (enLigne && !etaitEnLigne) demanderReglages();   // de retour : relire les réglages
+
+  // Hors ligne trop longtemps : la reconnexion douce ci-dessus ne suffit pas
+  // toujours. Deux cas vus après un redémarrage de la box :
+  //  - le WiFi et l'adresse IPv6 sont revenus, mais plus rien ne sort (l'ESP32
+  //    garde une adresse ou une route d'avant la coupure) ;
+  //  - Adafruit IO a répondu une fois par un refus (état 11) : la bibliothèque
+  //    ne réessaie alors plus jamais, tant que le WiFi ne tombe pas.
+  // On repart donc de zéro, en deux temps (délais dans config.h).
+  static unsigned long horsLigneDepuis = 0;
+  static bool wifiRelance = false;
+  if (enLigne) {
+    horsLigneDepuis = 0;
+    wifiRelance = false;
+    return;
+  }
+  if (horsLigneDepuis == 0) horsLigneDepuis = now ? now : 1;
+  unsigned long duree = now - horsLigneDepuis;
+  if (DELAI_REDEMARRAGE_MS > 0 && duree >= DELAI_REDEMARRAGE_MS) {
+    Serial.println("[reseau] hors ligne depuis trop longtemps : redemarrage du boitier");
+    Serial.flush();
+    ESP.restart();
+  }
+  if (!wifiRelance && DELAI_RELANCE_WIFI_MS > 0 && duree >= DELAI_RELANCE_WIFI_MS) {
+    Serial.println("[reseau] toujours hors ligne : on coupe le WiFi et on recommence de zero");
+    wifiRelance = true;
+    io.connect();   // coupe le WiFi, le relance, et remet à zéro l'état d'Adafruit IO
+    etatAio = -1;
+    dernierEssaiWifi = now;
+  }
 }
 
 // Lit le résultat de la mesure des 3 sondes, et note depuis quand une sonde est muette

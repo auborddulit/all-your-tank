@@ -71,6 +71,12 @@ températures et les alertes (avec les cibles et fourchettes gardées en mémoir
 **n'envoie rien** : ni températures, ni emails. Il réessaie tout seul, en arrière-plan,
 et « HORS LIGNE » disparaît dès que la connexion revient.
 
+S'il reste hors ligne (cas typique : la box a redémarré, le WiFi est revenu mais
+le boîtier affiche `W+ 4+ L+ G+` puis `A11 D- T-`), il repart de zéro tout seul : au
+bout de 3 minutes il coupe et relance le WiFi, au bout de 10 minutes il redémarre,
+comme si on le rebranchait. Ces délais se règlent dans `config.h`
+(`DELAI_RELANCE_WIFI_MS` et `DELAI_REDEMARRAGE_MS`, 0 pour désactiver).
+
 Au démarrage, le boîtier attend internet 30 secondes au plus (`ATTENTE_CONNEXION_MS`
 dans `config.h`). Le message en bas de l'écran de démarrage dit où ça bloque :
 **« WIFI... »** = le boîtier ne trouve pas le WiFi (nom, mot de passe, 2,4 GHz) ;

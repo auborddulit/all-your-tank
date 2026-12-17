@@ -107,6 +107,16 @@
 // continue d'essayer de se connecter en arrière-plan.
 #define ATTENTE_CONNEXION_MS    30000
 
+// Si le boîtier reste « HORS LIGNE » (par exemple après un redémarrage de la
+// box), il essaie d'abord de se reconnecter en douceur. Si ça ne suffit pas :
+//  - au bout de 3 minutes, il coupe le WiFi et recommence la connexion de zéro ;
+//  - au bout de 10 minutes, il redémarre tout seul (comme si on le rebranchait).
+// Pendant une vraie panne d'internet, il redémarre donc toutes les 10 minutes
+// environ : l'écran montre le logo une trentaine de secondes, puis les
+// températures reviennent. Mettre 0 pour désactiver l'une ou l'autre étape.
+#define DELAI_RELANCE_WIFI_MS   180000
+#define DELAI_REDEMARRAGE_MS    600000
+
 
 // -----------------------------------------------------------------------------
 //  4. Écran OLED
