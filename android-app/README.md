@@ -97,7 +97,7 @@ modification de ce dossier.
 
 1. Sur le téléphone, ouvre la page **Releases** du dépôt GitHub (colonne de droite de la
    page d'accueil du dépôt, ou adresse `…/all-your-tank/releases/latest`).
-2. Touche **all-your-tank.apk** pour le télécharger.
+2. Touche **AllYourTank.apk** pour le télécharger.
 3. Ouvre le fichier téléchargé. Android demande d'autoriser l'installation
    d'applications depuis ton navigateur (« sources inconnues ») : accepte, puis
    **Installer**.

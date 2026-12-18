@@ -1,11 +1,11 @@
-# Fabrique l'appli Android.
-#  - À chaque modification de l'appli fusionnée dans main : tests, APK, puis
-#    publication dans les « Releases » du dépôt.
-#  - À chaque demande de fusion qui touche l'appli : tests et APK, gardé dans
-#    l'onglet Actions (rubrique « Artifacts ») pour l'essayer sur le téléphone
-#    avant de fusionner. Pas de Release.
-#  - À la main : onglet Actions > Appli Android > Run workflow, sur n'importe
-#    quelle branche (APK gardé de la même façon, sans Release).
+# Fabrication de l'appli Android All Your Tank : la fabrication commune du kit graphisme
+# (guide de style, § 13).
+# - Demande de fusion qui touche l'appli : essais + APK d'essai (artefact « apk-essai »), sans la vraie clé.
+# - Fusion dans main qui touche l'appli : APK signé, publié en vX.Y.N et sous « latest »
+#   (AllYourTank.apk), avec la table des noms de R8 (mapping.txt) pour relire une trace de plantage.
+# Le dépôt contient aussi le programme de la carte Arduino : une fusion qui ne touche que lui ne
+# fabrique pas l'appli (liste « paths » ci-dessous).
+# Le nom de ce fichier ne change pas : le numéro de fabrication (N, et le versionCode) continue.
 name: Appli Android
 
 on:
@@ -24,86 +24,27 @@ on:
       - ".github/workflows/appli-android.yml"
   workflow_dispatch:
 
-permissions:
-  contents: write   # pour créer la Release qui contient l'appli (main seulement)
-
-# Une seule fabrication à la fois par branche : un nouvel envoi annule la précédente
-# (jamais sur main, pour que chaque fusion ait sa Release).
 concurrency:
-  group: appli-android-${{ github.ref }}
+  group: fabrication-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+permissions:
+  contents: read
+
 jobs:
-  fabriquer:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: android-app
-
-    steps:
-      - name: Récupérer le code (avec le kit graphisme, sous-module)
-        uses: actions/checkout@v4
-        with:
-          submodules: true
-
-      - name: Installer Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      # Le Gradle utilisé est celui du wrapper (android-app/gradlew, version fixée
-      # dans gradle/wrapper/gradle-wrapper.properties). Cette étape garde seulement
-      # un cache, et vérifie que gradle-wrapper.jar est bien l'officiel.
-      - name: Préparer Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Déposer la clé de signature (secrets du dépôt)
-        env:
-          CLE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$CLE_BASE64" ]; then
-            echo "$CLE_BASE64" | base64 -d > "$RUNNER_TEMP/appli.p12"
-            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/appli.p12" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Pas de secret ANDROID_KEYSTORE_BASE64 : appli signée avec la clé de test."
-          fi
-
-      - name: Lancer les tests (src/test)
-        run: ./gradlew testReleaseUnitTest --no-daemon --stacktrace
-
-      - name: Fabriquer l'appli
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
-
-      - name: Renommer le fichier
-        run: cp app/build/outputs/apk/release/app-release.apk all-your-tank.apk
-
-      - name: Garder l'appli avec cette fabrication
-        uses: actions/upload-artifact@v4
-        with:
-          name: all-your-tank
-          path: android-app/all-your-tank.apk
-
-      # Table des noms raccourcis par R8 : pour relire une trace de plantage
-      - name: Garder la table des noms (mapping.txt)
-        uses: actions/upload-artifact@v4
-        with:
-          name: mapping
-          path: android-app/app/build/outputs/mapping/release/mapping.txt
-
-      # Seulement pour main : une demande de fusion ou une fabrication lancée à
-      # la main sur une autre branche donne l'appli ci-dessus, sans Release.
-      - name: Publier dans une Release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: appli-v${{ github.run_number }}
-          name: Appli Android ${{ github.run_number }}
-          make_latest: true
-          files: android-app/all-your-tank.apk
-          body: |
-            Appli Android All your tank (avec son widget).
-            Sur le téléphone, touchez **all-your-tank.apk** ci-dessous pour la télécharger puis l'installer.
-            Mode d'emploi : android-app/README.md
+  apk:
+    permissions:
+      contents: write # seul le travail « Publication » écrit, sans voir la clé
+    uses: auborddulit/kit-graphisme-app/.github/workflows/fabriquer-apk.yml@main
+    with:
+      nom: All Your Tank
+      fichier: AllYourTank.apk
+      dossier: android-app
+      essais: testReleaseUnitTest
+      joindre: app/build/outputs/mapping/release/mapping.txt
+      signature: |
+        ANDROID_KEYSTORE_FILE=fichier
+        ANDROID_KEYSTORE_PASSWORD=mot-de-passe
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
