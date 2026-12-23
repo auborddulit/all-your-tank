@@ -37,6 +37,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Boutons « Pause 1 h » et « Pause 4 h » des notifications -->
+        <receiver
+            android:name=".PauseRecepteur"
+            android:exported="false" />
+
         <!-- Le widget de l'écran d'accueil -->
         <receiver
             android:name=".TankWidgetProvider"

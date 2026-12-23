@@ -61,6 +61,7 @@ data class EtatAccueil(
     val echelleMin: Double = ECHELLE_MIN_DEFAUT,   // échelle commune des cadrans
     val echelleMax: Double = ECHELLE_MAX_DEFAUT,
     val prereglages: List<Prereglage> = emptyList(),
+    val pauses: EtatPauses = EtatPauses(),         // alertes en pause (toutes, ou par cuve)
 )
 
 /** Le détail d'une cuve. */
@@ -96,11 +97,20 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
     private val _envoi = MutableStateFlow<Envoi>(Envoi.Repos)
     val envoi: StateFlow<Envoi> = _envoi.asStateFlow()
 
+    private val _pauseDemandee = MutableStateFlow<Int?>(null)
+
+    /** La feuille « Mettre en pause » est ouverte pour : une cuve (0, 1, 2), Pauses.TOUT, ou null (fermée). */
+    val pauseDemandee: StateFlow<Int?> = _pauseDemandee.asStateFlow()
+
     /** Les courbes 24 h de l'accueil, par numéro de cuve. */
     private val courbes = mutableMapOf<Int, Courbe>()
 
     init {
         afficherCache()
+        // Une pause peut aussi venir d'un bouton de notification, appli ouverte
+        viewModelScope.launch {
+            Alertes.changements.collect { _accueil.update { it.copy(pauses = depot.pauses()) } }
+        }
     }
 
     /** L'écran revient au premier plan : réglages relus, puis lecture (cache de l'historique s'il est frais). */
@@ -158,6 +168,7 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
                 echelleMin = r.echelleMin,
                 echelleMax = r.echelleMax,
                 prereglages = depot.prereglages(),
+                pauses = depot.pauses(),
             )
         }
     }
@@ -272,6 +283,21 @@ class CuvesViewModel(app: Application) : AndroidViewModel(app) {
         depot.enregistrerPrereglage(Prereglage(nom.trim(), cible, tolerance))
         afficherCache()
     }
+
+    // ---------------------------------------------------------------- pauses des alertes
+
+    /** Ouvre la feuille « Mettre en pause » pour une cuve (0, 1 ou 2) ou tout (Pauses.TOUT). */
+    fun demanderPause(cible: Int) {
+        _pauseDemandee.value = cible
+    }
+
+    fun fermerPause() {
+        _pauseDemandee.value = null
+    }
+
+    fun mettreEnPause(cible: Int, fin: Long) = depot.mettreEnPause(cible, fin)
+
+    fun reactiverAlertes(cible: Int) = depot.reactiver(cible)
 
     // ---------------------------------------------------------------- réglages
 

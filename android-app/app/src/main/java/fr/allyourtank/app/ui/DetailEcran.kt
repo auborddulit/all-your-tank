@@ -31,6 +31,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,8 +53,10 @@ import fr.allyourtank.app.DessinCadran
 import fr.allyourtank.app.EtatAccueil
 import fr.allyourtank.app.EtatCuve
 import fr.allyourtank.app.EtatDetail
+import fr.allyourtank.app.EtatPauses
 import fr.allyourtank.app.Format
 import fr.allyourtank.app.Historique
+import fr.allyourtank.app.Pauses
 import fr.allyourtank.app.Periode
 import fr.allyourtank.app.Point
 import fr.allyourtank.app.Prereglages
@@ -79,6 +82,8 @@ fun DetailEcran(
     onRetour: () -> Unit,
     onPeriode: (Periode) -> Unit,
     onModifier: () -> Unit,
+    onPause: () -> Unit = {},
+    onReactiver: (cible: Int) -> Unit = {},
 ) {
     val c = couleurs()
     val e = carte.etat
@@ -167,6 +172,12 @@ fun DetailEcran(
         // Consigne
         Spacer(Modifier.height(12.dp))
         CarteConsigne(e, detail, accueil, maintenant, onModifier)
+
+        // Alertes : actives ou en pause (rien à mettre en pause si la cuve n'est pas surveillée)
+        if (e.surveillee) {
+            Spacer(Modifier.height(12.dp))
+            CarteAlertes(carte.n - 1, accueil.pauses, maintenant, onPause, onReactiver)
+        }
         Spacer(Modifier.height(16.dp))
     }
 }
@@ -191,6 +202,77 @@ private fun Badge(e: EtatCuve) {
             .background(fond)
             .padding(horizontal = 10.dp, vertical = 6.dp),
     )
+}
+
+/**
+ * La carte Alertes : « Actives », ou « En pause » et jusqu'à quand.
+ * Pendant une pause générale, le bouton réactive tout : une cuve ne peut pas y échapper.
+ */
+@Composable
+private fun CarteAlertes(
+    cuve: Int,
+    pauses: EtatPauses,
+    maintenant: Instant,
+    onPause: () -> Unit,
+    onReactiver: (cible: Int) -> Unit,
+) {
+    val c = couleurs()
+    val ms = maintenant.toEpochMilli()
+    val finTout = pauses.finTout(ms)
+    val fin = finTout ?: pauses.finCuve(cuve, ms)
+    Row(
+        Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(c.carte)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            if (fin != null) IconesAlertes.ClocheBarree else IconesAlertes.Cloche,
+            contentDescription = null,
+            tint = c.encre,
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(
+                    when {
+                        finTout != null -> R.string.pause_tout_en_pause
+                        fin != null -> R.string.pause_cuve_en_pause
+                        else -> R.string.pause_actives
+                    },
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                color = c.encre,
+            )
+            if (fin != null) {
+                Text(Pauses.jusqua(fin, maintenant), style = MaterialTheme.typography.bodyMedium, color = c.attenue)
+            }
+        }
+        TextButton(
+            onClick = {
+                when {
+                    finTout != null -> onReactiver(Pauses.TOUT)
+                    fin != null -> onReactiver(cuve)
+                    else -> onPause()
+                }
+            },
+        ) {
+            Text(
+                stringResource(
+                    when {
+                        finTout != null -> R.string.pause_tout_reactiver
+                        fin != null -> R.string.pause_reactiver
+                        else -> R.string.pause_titre
+                    },
+                ),
+                color = c.accent,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
 }
 
 /** La carte Consigne : nom du préréglage, valeurs, depuis quand, bouton Modifier. */

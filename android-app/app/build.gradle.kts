@@ -21,8 +21,8 @@ android {
         minSdk = 26          // Android 8.0 et plus récent
         targetSdk = 34
         versionCode = numeroVersion
-        // 1.1 décidé à la main (voir CHANGELOG.md), le dernier chiffre ajouté par la fabrication
-        versionName = "1.1.$numeroVersion"
+        // 1.2 décidé à la main (voir CHANGELOG.md), le dernier chiffre ajouté par la fabrication
+        versionName = "1.2.$numeroVersion"
     }
 
     // Clé de signature : elle est gardée dans les « secrets » GitHub du dépôt

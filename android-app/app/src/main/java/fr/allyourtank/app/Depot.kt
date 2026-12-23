@@ -52,6 +52,15 @@ class Depot(context: Context) {
         mettreAJourWidgets()
     }
 
+    // ---------------------------------------------------------------- pauses des alertes
+
+    fun pauses(): EtatPauses = Alertes.pauses(ctx)
+
+    /** Met en pause une cuve (0, 1 ou 2) ou tout (Pauses.TOUT) jusqu'à « fin » (millisecondes). */
+    fun mettreEnPause(cible: Int, fin: Long) = Alertes.mettreEnPause(ctx, cible, fin)
+
+    fun reactiver(cible: Int) = Alertes.reactiver(ctx, cible)
+
     // ---------------------------------------------------------------- apparence et widgets
 
     fun mode(): ModeTheme = Apparence.mode(ctx)

@@ -199,6 +199,35 @@
     <string name="alerte_hors_tolerance">Cible %1$s ± %2$s °C. Touche pour ouvrir la cuve.</string>
     <string name="alerte_hors_tolerance_rappel">Hors tolérance depuis %1$s · cible %2$s ± %3$s °C.</string>
 
+    <!-- Pause des alertes -->
+    <string name="jusqua_heure">jusqu\'à %s</string>
+    <string name="jusqua_demain">jusqu\'à demain, %s</string>
+    <string name="jusqua_jour">jusqu\'à %1$s, %2$s</string>
+    <string name="jusqua_date">jusqu\'au %1$s, %2$s</string>
+    <string name="pause_titre">Mettre en pause</string>
+    <string name="pause_pour_tout">Toutes les alertes</string>
+    <string name="pause_pour_cuve">Alertes %s</string>
+    <plurals name="pause_heures">
+        <item quantity="one">%d heure</item>
+        <item quantity="other">%d heures</item>
+    </plurals>
+    <string name="pause_demain_matin">Demain matin</string>
+    <string name="pause_choix_precis">Choisir la date et l\'heure</string>
+    <string name="pause_aide">Un problème déjà signalé ne sonne plus, même s\'il s\'aggrave. Un nouveau problème te prévient une seule fois, sans rappel. Les e-mails d\'Adafruit IO, eux, continuent.</string>
+    <string name="pause_suivant">Suivant</string>
+    <string name="pause_quelle_heure">Jusqu\'à quelle heure ?</string>
+    <string name="pause_heure_passee">Cette heure est déjà passée.</string>
+    <string name="pause_resume">En pause %s</string>
+    <string name="pause_en_cours">Alertes en pause %s</string>
+    <string name="pause_reactiver">Réactiver</string>
+    <string name="pause_tout_reactiver">Tout réactiver</string>
+    <string name="pause_actives">Alertes actives</string>
+    <string name="pause_cuve_en_pause">Alertes en pause</string>
+    <string name="pause_tout_en_pause">Toutes les alertes en pause</string>
+    <string name="pause_bouton_tout">Mettre les alertes en pause</string>
+    <string name="pause_bouton_heures">Pause %d h</string>
+    <string name="pause_bouton_choisir">Choisir…</string>
+
     <!-- Widget -->
     <string name="widget_pas_de_mesure">pas de mesure</string>
     <string name="widget_non_surveillee">non surveillée</string>

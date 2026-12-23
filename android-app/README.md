@@ -90,6 +90,24 @@ d'afficher des notifications : réponds **Autoriser**. Le son et le pop-up se r�
 dans les paramètres du téléphone : Applications → All Your Tank → Notifications →
 « Alertes des cuves ».
 
+**Mettre les alertes en pause** (en déplacement, quand tu ne peux rien faire avant une
+certaine heure) :
+
+- **sous une alerte** : **Pause 1 h**, **Pause 4 h** ou **Choisir…**, pour la cuve
+  concernée (pour « Le boîtier n'envoie plus rien », toutes les alertes) ;
+- **dans le détail d'une cuve** : la carte **Alertes**, pour cette cuve ;
+- **sur l'accueil** : la cloche en haut, pour toutes les alertes.
+
+Dans l'appli, choisis 1 h, 4 h, 8 h, demain matin (8 h), ou une date et une heure
+précises. Un bandeau sur l'accueil (toutes les alertes) ou une cloche barrée sur la carte
+(une cuve) rappelle la pause ; **Réactiver** l'arrête avant la fin.
+
+Pendant la pause, un problème déjà signalé se tait, **même s'il s'aggrave**. Un nouveau
+problème (une autre cuve, une sonde, le boîtier) prévient une seule fois, sans rappel. À
+la fin, si le problème dure, le rappel arrive (Android peut le retarder de quelques
+minutes, et il faut du réseau). La pause ne concerne que ce téléphone : l'écran du boîtier
+et les e-mails d'Adafruit IO continuent.
+
 ## Installer
 
 L'appli n'est pas sur le Play Store : GitHub la fabrique automatiquement à chaque
@@ -181,11 +199,12 @@ chiffres.
 | `Cadran.kt` | Dessin du cadran, partagé par l'appli et le widget |
 | `Formulaire.kt` | Le formulaire des réglages |
 | `Reglages.kt`, `Prereglages.kt`, `Apparence.kt` | Préférences : compte, noms, échelle, préréglages, thème, accent, fond et couleurs des widgets |
-| `ui/` | Les écrans Compose (`AccueilEcran`, `DetailEcran`, `ConsigneFeuille`, `ReglagesEcran`, `AProposEcran`), leurs morceaux (`Cadran`, `CourbeCuve`, `RegleGraduee`) et le thème (`Theme.kt`, au-dessus de `KitTheme`) |
+| `ui/` | Les écrans Compose (`AccueilEcran`, `DetailEcran`, `ConsigneFeuille`, `PauseFeuille`, `ReglagesEcran`, `AProposEcran`), leurs morceaux (`Cadran`, `CourbeCuve`, `RegleGraduee`) et le thème (`Theme.kt`, au-dessus de `KitTheme`) |
 | `widget/` | Le widget Glance (`CuvesWidget`), ses images de cadran, sa mise à jour et son écran de réglage |
 | `TankWidgetProvider.kt`, `ReglageWidgetActivity.kt` | Récepteur du widget et écran d'ajout (noms gardés pour les widgets déjà posés) |
 | `Rafraichissement.kt` | Lecture régulière en tâche de fond (WorkManager) |
-| `Alertes.kt` | Notifications : hors tolérance, sonde en erreur, boîtier silencieux |
+| `Alertes.kt` | Notifications : hors tolérance, sonde en erreur, boîtier silencieux ; mémoire des pauses |
+| `Pauses.kt`, `PauseRecepteur.kt` | Pause des alertes : ce qui sonne ou se tait, heure de fin en clair ; boutons des notifications |
 | `src/test/` | Tests sur l'ordinateur (`./gradlew testReleaseUnitTest`) |
 
 Fabrication : `.github/workflows/appli-android.yml` (tests, puis appli). Elle se lance
@@ -194,7 +213,7 @@ l'appli : l'APK de la demande est alors dans l'onglet **Actions**, rubrique
 **Artifacts**, pour l'essayer avant de fusionner. Il porte la même signature que la
 vraie appli et s'installe donc par-dessus, en gardant les réglages.
 
-Version : **1.1.N**, où N est le numéro de la fabrication GitHub ; le 1.1 se change à la
+Version : **1.2.N**, où N est le numéro de la fabrication GitHub ; le 1.2 se change à la
 main dans `app/build.gradle.kts`, avec une entrée dans `CHANGELOG.md` (français et
 anglais).
 
@@ -239,6 +258,8 @@ screen widget, **without Google**. In English and French.
 - **Home**: the 3 tanks as cards (dial, status, setpoint, 24 h curve), alerts first.
 - **Tank detail**: big dial, curve over 6 h to 30 days, and the setpoint sheet (presets,
   target with − / +, tolerance, **Send to the box**).
+- **Pause alerts**: from an alert, a tank's page or the bell on the home screen, for a few
+  hours or until a date and time. Known problems stay quiet; a new one alerts you once.
 - **Settings**: Adafruit IO account, tank names, dial scale, presets, then Appearance
   (System · Light · Dark, 7 accent colours), Language and About.
 - **Widget**: the 3 tanks, one colour each (System, a kit colour or Custom), opaque,
