@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -52,12 +53,14 @@ import fr.allyourtank.app.DessinCadran
 import fr.allyourtank.app.EtatAccueil
 import fr.allyourtank.app.EtatCuve
 import fr.allyourtank.app.Historique
+import fr.allyourtank.app.Pauses
 import fr.allyourtank.app.Point
 import fr.allyourtank.app.Prereglages
 import fr.allyourtank.app.R
 import fr.allyourtank.app.Tendance
 import fr.allyourtank.app.TextesCuves
 import fr.allyourtank.app.Ton
+import io.github.auborddulit.kit.BoutonRond
 import io.github.auborddulit.kit.EnTeteAccueil
 import kotlinx.coroutines.delay
 import java.time.Duration
@@ -86,6 +89,8 @@ fun AccueilEcran(
     onActualiser: () -> Unit,
     onOuvrirCuve: (n: Int) -> Unit,
     onReglages: () -> Unit,
+    onPause: () -> Unit = {},
+    onReactiver: () -> Unit = {},
 ) {
     val c = couleurs()
 
@@ -97,6 +102,8 @@ fun AccueilEcran(
             maintenant = Instant.now()
         }
     }
+
+    val finPause = etat.pauses.finTout(maintenant.toEpochMilli())
 
     // Tirer vers le bas pour actualiser : le rond tourne tant que la lecture dure
     val tirer = rememberPullToRefreshState()
@@ -113,7 +120,17 @@ fun AccueilEcran(
             debutNom = stringResource(R.string.nom_debut),
             finNom = stringResource(R.string.nom_fin),
             onReglages = onReglages,
-        )
+        ) {
+            // La cloche : mettre toutes les alertes en pause (ou changer l'heure de fin)
+            if (etat.compteRegle) {
+                BoutonRond(
+                    if (finPause != null) IconesAlertes.ClocheBarree else IconesAlertes.Cloche,
+                    stringResource(R.string.pause_bouton_tout),
+                    onPause,
+                )
+                Spacer(Modifier.width(4.dp))
+            }
+        }
 
         // Ligne d'état du boîtier
         val ligne = TextesCuves.ligneEtat(
@@ -127,6 +144,15 @@ fun AccueilEcran(
             Box(Modifier.size(8.dp).clip(CircleShape).background(couleurTon(ligne.ton)))
             Spacer(Modifier.width(8.dp))
             Text(ligne.texte, style = MaterialTheme.typography.bodyMedium, color = c.attenue)
+        }
+
+        // Toutes les alertes en pause : jusqu'à quand, et de quoi les réactiver
+        if (finPause != null) {
+            BandeauPause(
+                stringResource(R.string.pause_en_cours, Pauses.jusqua(finPause, maintenant)),
+                onReactiver,
+                Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+            )
         }
 
         // Les cartes
@@ -152,7 +178,7 @@ fun AccueilEcran(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(etat.cartes, key = { it.n }) { carte ->
-                    CarteAccueil(carte, etat, onClick = { onOuvrirCuve(carte.n) })
+                    CarteAccueil(carte, etat, maintenant, onClick = { onOuvrirCuve(carte.n) })
                 }
             }
         }
@@ -161,7 +187,7 @@ fun AccueilEcran(
 
 /** Une carte de cuve. Sa structure est toujours la même : toutes les cartes ont la même hauteur. */
 @Composable
-private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, onClick: () -> Unit) {
+private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, maintenant: Instant, onClick: () -> Unit) {
     val c = couleurs()
     val e = carte.etat
     val (fond, bordure) = when {
@@ -215,6 +241,18 @@ private fun CarteAccueil(carte: CarteCuve, accueil: EtatAccueil, onClick: () -> 
                             color = c.attenue,
                             maxLines = 1,
                             modifier = Modifier.padding(bottom = 2.dp),
+                        )
+                    }
+                    // Alertes de cette cuve en pause (la pause générale a déjà son bandeau)
+                    val ms = maintenant.toEpochMilli()
+                    val fin = accueil.pauses.finCuve(carte.n - 1, ms)
+                    if (fin != null && accueil.pauses.finTout(ms) == null) {
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            IconesAlertes.ClocheBarree,
+                            contentDescription = stringResource(R.string.pause_en_cours, Pauses.jusqua(fin, maintenant)),
+                            tint = c.attenue,
+                            modifier = Modifier.padding(bottom = 3.dp).size(18.dp),
                         )
                     }
                 }

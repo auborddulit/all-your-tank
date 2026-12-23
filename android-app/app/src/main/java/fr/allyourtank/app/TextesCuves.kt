@@ -118,8 +118,8 @@ object TextesCuves {
         if (t.minute == 0) heure(t) else Mots.t(R.string.heure_minutes, t.hour, t.minute)
 
     // Noms des jours et des mois dans la langue des textes (« jeudi », « Thursday »)
-    private fun jourSemaine(t: ZonedDateTime) = DateTimeFormatter.ofPattern("EEEE", Mots.locale).format(t)
-    private fun jourMois(t: ZonedDateTime) = DateTimeFormatter.ofPattern(Mots.t(R.string.format_jour_mois), Mots.locale).format(t)
+    fun jourSemaine(t: ZonedDateTime) = DateTimeFormatter.ofPattern("EEEE", Mots.locale).format(t)
+    fun jourMois(t: ZonedDateTime) = DateTimeFormatter.ofPattern(Mots.t(R.string.format_jour_mois), Mots.locale).format(t)
     private fun jourCourt(t: ZonedDateTime) = DateTimeFormatter.ofPattern("EEE", Mots.locale).format(t)
 
     /** « Depuis 7 h ce matin », « Depuis hier, 18 h », « Depuis lundi, 9 h », « Depuis le 20 nov. ». */

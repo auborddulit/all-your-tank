@@ -35,6 +35,7 @@ import fr.allyourtank.app.ui.AccueilEcran
 import fr.allyourtank.app.ui.QuoiDeNeufEcran
 import fr.allyourtank.app.ui.ConsigneFeuille
 import fr.allyourtank.app.ui.DetailEcran
+import fr.allyourtank.app.ui.PauseFeuille
 import fr.allyourtank.app.ui.ReglagesEcran
 import fr.allyourtank.app.ui.ThemeAppli
 
@@ -53,6 +54,9 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** Numéro de la cuve à ouvrir : 0, 1 ou 2. */
         const val EXTRA_CUVE = "cuve"
+
+        /** Ouvrir la feuille « Mettre en pause » : une cuve (0, 1 ou 2) ou Pauses.TOUT. */
+        const val EXTRA_PAUSE = "pause"
     }
 
     private val modele: CuvesViewModel by viewModels()
@@ -86,6 +90,7 @@ class MainActivity : ComponentActivity() {
                 val detail by modele.detail.collectAsState()
                 val envoi by modele.envoi.collectAsState()
                 val reglages by modele.reglages.collectAsState()
+                val pauseDemandee by modele.pauseDemandee.collectAsState()
                 var feuilleOuverte by rememberSaveable { mutableStateOf(false) }
                 val messages = remember { SnackbarHostState() }
                 val texteEnvoyee = stringResource(R.string.consigne_envoyee)
@@ -119,6 +124,8 @@ class MainActivity : ComponentActivity() {
                                 modele.oublierEnvoi()
                                 feuilleOuverte = true
                             },
+                            onPause = { modele.demanderPause(carte.n - 1) },
+                            onReactiver = { cible -> modele.reactiverAlertes(cible) },
                         )
                         if (feuilleOuverte) {
                             ConsigneFeuille(
@@ -167,6 +174,15 @@ class MainActivity : ComponentActivity() {
                             onActualiser = { modele.actualiser(forcer = true) },
                             onOuvrirCuve = { n -> modele.ouvrirDetail(n) },
                             onReglages = { modele.ouvrirReglages() },
+                            onPause = { modele.demanderPause(Pauses.TOUT) },
+                            onReactiver = { modele.reactiverAlertes(Pauses.TOUT) },
+                        )
+                    }
+                    pauseDemandee?.let { cible ->
+                        PauseFeuille(
+                            nomCuve = accueil.cartes.firstOrNull { it.n == cible + 1 }?.nom,
+                            onChoisir = { fin -> modele.mettreEnPause(cible, fin) },
+                            onFermer = { modele.fermerPause() },
                         )
                     }
                     SnackbarHost(
@@ -205,6 +221,13 @@ class MainActivity : ComponentActivity() {
         if (intent?.hasExtra(EXTRA_CUVE) == true) {
             modele.ouvrirDetail(intent.getIntExtra(EXTRA_CUVE, 0).coerceIn(0, NB_CUVES - 1) + 1)
             intent.removeExtra(EXTRA_CUVE)
+        }
+        // « Choisir… » sous une alerte : la cuve concernée, et la feuille de pause par-dessus
+        if (intent?.hasExtra(EXTRA_PAUSE) == true) {
+            val cible = intent.getIntExtra(EXTRA_PAUSE, Pauses.TOUT).coerceIn(Pauses.TOUT, NB_CUVES - 1)
+            if (cible != Pauses.TOUT) modele.ouvrirDetail(cible + 1)
+            modele.demanderPause(cible)
+            intent.removeExtra(EXTRA_PAUSE)
         }
     }
 

@@ -210,6 +210,35 @@
     <string name="alerte_hors_tolerance">Target %1$s ± %2$s °C. Tap to open the tank.</string>
     <string name="alerte_hors_tolerance_rappel">Out of tolerance for %1$s · target %2$s ± %3$s °C.</string>
 
+    <!-- Pausing alerts -->
+    <string name="jusqua_heure">until %s</string>
+    <string name="jusqua_demain">until tomorrow, %s</string>
+    <string name="jusqua_jour">until %1$s, %2$s</string>
+    <string name="jusqua_date">until %1$s, %2$s</string>
+    <string name="pause_titre">Pause</string>
+    <string name="pause_pour_tout">All alerts</string>
+    <string name="pause_pour_cuve">Alerts %s</string>
+    <plurals name="pause_heures">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <string name="pause_demain_matin">Tomorrow morning</string>
+    <string name="pause_choix_precis">Choose date and time</string>
+    <string name="pause_aide">A problem you already know about stays quiet, even if it gets worse. A new problem alerts you once, with no reminder. Adafruit IO e-mails keep coming.</string>
+    <string name="pause_suivant">Next</string>
+    <string name="pause_quelle_heure">Until what time?</string>
+    <string name="pause_heure_passee">This time has already passed.</string>
+    <string name="pause_resume">Paused %s</string>
+    <string name="pause_en_cours">Alerts paused %s</string>
+    <string name="pause_reactiver">Resume</string>
+    <string name="pause_tout_reactiver">Resume all</string>
+    <string name="pause_actives">Alerts on</string>
+    <string name="pause_cuve_en_pause">Alerts paused</string>
+    <string name="pause_tout_en_pause">All alerts paused</string>
+    <string name="pause_bouton_tout">Pause alerts</string>
+    <string name="pause_bouton_heures">Pause %d h</string>
+    <string name="pause_bouton_choisir">Choose…</string>
+
     <!-- Widget -->
     <string name="widget_pas_de_mesure">no reading</string>
     <string name="widget_non_surveillee">not monitored</string>

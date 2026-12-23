@@ -60,7 +60,7 @@ class ApparenceTest {
         val texte = File("../CHANGELOG.md").readText()
         val fr = Journal.lire(texte, francais = true)
         val en = Journal.lire(texte, francais = false)
-        assertTrue(fr.first().titre.startsWith("1.1"))
+        assertTrue(fr.first().titre.startsWith("1.2"))
         assertEquals(fr.map { it.titre }, en.map { it.titre })
         assertTrue(fr.all { it.lignes.isNotEmpty() })
         assertEquals(fr.map { it.lignes.size }, en.map { it.lignes.size })

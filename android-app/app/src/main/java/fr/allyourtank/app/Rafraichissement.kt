@@ -62,6 +62,23 @@ class RafraichirWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, par
                 .enqueueUniqueWork(IMMEDIAT, ExistingWorkPolicy.REPLACE, tache)
         }
 
+        /**
+         * Programme une lecture à la fin d'une pause : si le problème dure, le
+         * rappel arrive à l'heure choisie, sans attendre le prochain quart d'heure.
+         */
+        fun finDePause(ctx: Context, cible: Int, delaiMs: Long) {
+            val tache = OneTimeWorkRequestBuilder<RafraichirWorker>()
+                .setConstraints(reseau)
+                .setInitialDelay(delaiMs + 1000, TimeUnit.MILLISECONDS)   // juste après la fin
+                .build()
+            WorkManager.getInstance(ctx)
+                .enqueueUniqueWork("fin-de-pause-$cible", ExistingWorkPolicy.REPLACE, tache)
+        }
+
+        fun annulerFinDePause(ctx: Context, cible: Int) {
+            WorkManager.getInstance(ctx).cancelUniqueWork("fin-de-pause-$cible")
+        }
+
         fun arreter(ctx: Context) {
             WorkManager.getInstance(ctx).cancelUniqueWork(PERIODIQUE)
         }
