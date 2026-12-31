@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
   <!-- All Your Tank, style Arcticons : un oeil dont la pupille est un thermomètre -->
-  <path d="M7 27Q24 13 41 27Q24 41 7 27Z"/>
-  <path d="M31 27A7 7 0 1 1 17 27A7 7 0 1 1 31 27Z"/>
-  <path d="M22.75 29V22.5a1.25 1.25 0 0 1 2.5 0V29a2.5 2.5 0 1 1-2.5 0Z"/>
-  <path d="M24 12L24 8"/>
-  <path d="M30.34 13.41L32.03 9.78"/>
-  <path d="M17.66 13.41L15.97 9.78"/>
-  <path d="M35.49 17.36L38.55 14.79"/>
-  <path d="M12.51 17.36L9.45 14.79"/>
+  <path d="M3.5 31.235Q24 14.353 44.5 31.235Q24 48.118 3.5 31.235Z"/>
+  <path d="M32.441 31.235A8.441 8.441 0 1 1 15.559 31.235A8.441 8.441 0 1 1 32.441 31.235Z"/>
+  <path d="M22.493 33.647V25.809a1.507 1.507 0 0 1 3.015 0V33.647a3.015 3.015 0 1 1 -3.015 0Z"/>
+  <path d="M24 13.147L24 8.324"/>
+  <path d="M31.645 14.847L33.683 10.47"/>
+  <path d="M16.355 14.847L14.317 10.47"/>
+  <path d="M37.856 19.611L41.546 16.511"/>
+  <path d="M10.144 19.611L6.454 16.511"/>
 </svg>
