@@ -42,8 +42,8 @@ cuves, échelle des cadrans, préréglages (un seul bouton **Enregistrer et test
 tout cela), aide pour le widget, puis :
 
 - **Apparence** : thème *Système · Clair · Sombre*, et couleur d'accent : *Système* (la
-  couleur de ton fond d'écran, Android 12 et plus ; sarcelle avant) ou l'une des
-  6 couleurs du kit (Sarcelle, Bleu, Prune, Cuivre, Ocre, Vert). Appliqué tout de suite.
+  couleur de ton fond d'écran, Android 12 et plus ; torrent avant) ou l'une des
+  6 couleurs du kit (Grenat, Abricot, Genêt, Sapin, Torrent, Gentiane). Appliqué tout de suite.
 - **Langue** : *Système · Français · English*.
 - **L'appli** : **À propos** (version, « Quoi de neuf », ce que l'appli envoie sur
   Internet, licence, code source, bibliothèques).
@@ -60,7 +60,7 @@ Sa disposition suit la place qu'on lui donne (appui long, puis tirer les poigné
 
 Chaque cuve a **sa couleur** (son nom et sa zone de tolérance) : *Système*, une des
 6 couleurs du kit, ou *Perso* (tu choisis une teinte, l'appli en tire une version
-lisible en clair et en sombre). Par défaut : Système, Cuivre et Vert. Le fond est la
+lisible en clair et en sombre). Par défaut : Système, Abricot et Sapin. Le fond est la
 couleur des cartes du kit : *Opaque*, *Semi-transparent* (à 50 %) ou *Transparent*
 (textes blancs, pour se lire sur le fond d'écran). Le widget suit le mode clair ou
 sombre du téléphone. Il se met à jour environ toutes les 15 minutes (le minimum

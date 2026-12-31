@@ -104,7 +104,7 @@ fun ReglageWidgetEcran(
     val ctx = LocalContext.current
     val k = Kit.couleurs
     var fond by rememberSaveable { mutableStateOf(fondDeDepart) }
-    // Les couleurs des 3 cuves, gardées en texte (« systeme,cuivre,perso:280 ») si l'écran tourne
+    // Les couleurs des 3 cuves, gardées en texte (« systeme,abricot,perso:280 ») si l'écran tourne
     var cles by rememberSaveable { mutableStateOf(couleursDeDepart.joinToString(",") { it.cle }) }
     val couleurs = cles.split(",").map { CouleurCuve.depuisCle(it) }
     fun changer(i: Int, c: CouleurCuve) {
