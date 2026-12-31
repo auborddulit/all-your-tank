@@ -34,7 +34,7 @@ object Apparence {
         data class DuKit(val accent: Accent) : CouleurCuve
         data class Perso(val teinte: Float) : CouleurCuve
 
-        /** La valeur enregistrée : « systeme », « cuivre »…, ou « perso:280 ». */
+        /** La valeur enregistrée : « systeme », « abricot »…, ou « perso:280 ». */
         val cle: String
             get() = when (this) {
                 is DuKit -> accent.cle
@@ -51,11 +51,11 @@ object Apparence {
         }
     }
 
-    /** Les couleurs des 3 cuves d'un nouveau widget : Système, Cuivre, Vert. */
+    /** Les couleurs des 3 cuves d'un nouveau widget : Système, Abricot, Sapin. */
     val COULEURS_NOUVEAU_WIDGET: List<CouleurCuve> = listOf(
         CouleurCuve.DuKit(Accent.SYSTEME),
-        CouleurCuve.DuKit(Accent.CUIVRE),
-        CouleurCuve.DuKit(Accent.VERT),
+        CouleurCuve.DuKit(Accent.ABRICOT),
+        CouleurCuve.DuKit(Accent.SAPIN),
     )
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -109,8 +109,8 @@ object Apparence {
 
     /** Ancienne couleur (1.0) → accent du kit. Une couleur qui n'existe plus devient Système. */
     fun convertirCouleur(ancienne: String?): Accent = when (ancienne) {
-        "cuivre" -> Accent.CUIVRE
-        "prune" -> Accent.PRUNE
+        "cuivre" -> Accent.ABRICOT
+        "prune" -> Accent.GRENAT
         else -> Accent.SYSTEME      // neutre, telephone, ambre, houblon, blonde, menthe, ou rien
     }
 
@@ -151,7 +151,7 @@ object Apparence {
         (ctx.applicationContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
 
-    /** La teinte d'un accent du kit (ARGB). Système : la couleur du téléphone, ou Sarcelle avant Android 12. */
+    /** La teinte d'un accent du kit (ARGB). Système : la couleur du téléphone, ou Torrent avant Android 12. */
     fun teinte(ctx: Context, a: Accent, sombre: Boolean): Int {
         if (a == Accent.SYSTEME && couleurSystemeDisponible && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Les mêmes teintes que le thème Material You du kit (primary)

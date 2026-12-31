@@ -105,10 +105,10 @@ fun ThemeCuves(mode: ModeTheme, accent: Accent, contenu: @Composable () -> Unit)
     }
 }
 
-/** Aperçus : clair ou sombre, accent Sarcelle. */
+/** Aperçus : clair ou sombre, accent Torrent. */
 @Composable
 fun ThemeCuves(nuit: Boolean, contenu: @Composable () -> Unit) =
-    ThemeCuves(if (nuit) ModeTheme.SOMBRE else ModeTheme.CLAIR, Accent.SARCELLE, contenu)
+    ThemeCuves(if (nuit) ModeTheme.SOMBRE else ModeTheme.CLAIR, Accent.TORRENT, contenu)
 
 /** Le thème choisi dans les Réglages : Système, Clair ou Sombre, et la couleur d'accent. */
 @Composable

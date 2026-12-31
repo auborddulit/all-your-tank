@@ -24,8 +24,8 @@ class ApparenceTest {
 
     @Test
     fun anciennesCouleursConverties() {
-        assertEquals(Accent.CUIVRE, Apparence.convertirCouleur("cuivre"))
-        assertEquals(Accent.PRUNE, Apparence.convertirCouleur("prune"))
+        assertEquals(Accent.ABRICOT, Apparence.convertirCouleur("cuivre"))
+        assertEquals(Accent.GRENAT, Apparence.convertirCouleur("prune"))
         // Les couleurs qui n'existent plus deviennent « Système »
         for (c in listOf("neutre", "telephone", "ambre", "houblon", "blonde", "menthe", null, "inconnue")) {
             assertEquals(c, Accent.SYSTEME, Apparence.convertirCouleur(c))
@@ -36,11 +36,18 @@ class ApparenceTest {
     fun couleurDeCuveEnregistreeEtRelue() {
         val liste = listOf(
             Apparence.CouleurCuve.DuKit(Accent.SYSTEME),
-            Apparence.CouleurCuve.DuKit(Accent.OCRE),
+            Apparence.CouleurCuve.DuKit(Accent.GENET),
             Apparence.CouleurCuve.Perso(280f),
         )
-        assertEquals(listOf("systeme", "ocre", "perso:280"), liste.map { it.cle })
+        assertEquals(listOf("systeme", "genet", "perso:280"), liste.map { it.cle })
         assertEquals(liste, liste.map { Apparence.CouleurCuve.depuisCle(it.cle) })
+        // Un accent de l'ancienne palette du kit donne celui qui le remplace
+        assertEquals(Apparence.CouleurCuve.DuKit(Accent.TORRENT), Apparence.CouleurCuve.depuisCle("sarcelle"))
+        assertEquals(Apparence.CouleurCuve.DuKit(Accent.GENTIANE), Apparence.CouleurCuve.depuisCle("bleu"))
+        assertEquals(Apparence.CouleurCuve.DuKit(Accent.GRENAT), Apparence.CouleurCuve.depuisCle("prune"))
+        assertEquals(Apparence.CouleurCuve.DuKit(Accent.ABRICOT), Apparence.CouleurCuve.depuisCle("cuivre"))
+        assertEquals(Apparence.CouleurCuve.DuKit(Accent.GENET), Apparence.CouleurCuve.depuisCle("ocre"))
+        assertEquals(Apparence.CouleurCuve.DuKit(Accent.SAPIN), Apparence.CouleurCuve.depuisCle("vert"))
         // Valeur abîmée : Système, sans plantage
         assertEquals(Apparence.CouleurCuve.DuKit(Accent.SYSTEME), Apparence.CouleurCuve.depuisCle("perso:abc"))
     }

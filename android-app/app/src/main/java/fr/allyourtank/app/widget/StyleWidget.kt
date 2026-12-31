@@ -63,9 +63,9 @@ class StyleWidget(
                 texteSecondaire = kit(KitR.color.kit_texte_secondaire),
                 texteAttenue = kit(KitR.color.kit_texte_attenue),
                 separateur = kit(KitR.color.kit_separateur),
-                accent = kit(KitR.color.kit_sarcelle),        // non utilisé : chaque cuve a sa couleur
-                accentDoux = kit(KitR.color.kit_sarcelle_doux),
-                texteAccentDoux = kit(KitR.color.kit_sarcelle_texte_doux),
+                accent = kit(KitR.color.kit_torrent),        // non utilisé : chaque cuve a sa couleur
+                accentDoux = kit(KitR.color.kit_torrent_doux),
+                texteAccentDoux = kit(KitR.color.kit_torrent_texte_doux),
                 surAccent = kit(KitR.color.kit_sur_accent),
                 erreur = kit(KitR.color.kit_erreur),
                 sombre = sombre,
